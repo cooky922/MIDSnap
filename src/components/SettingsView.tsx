@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { Frame, HardDrive, Printer, Trash2 } from 'lucide-react';
+import {
+  CheckCircle2,
+  Frame,
+  HardDrive,
+  Mail,
+  Printer,
+  QrCode,
+  Trash2,
+  Wifi,
+  WifiOff,
+  XCircle,
+} from 'lucide-react';
 import { formatBytes } from '../lib/api';
 import type {
   CacheStats,
@@ -16,6 +27,10 @@ interface SettingsViewProps {
   frames: FrameItem[];
   framePrefs: StudioFramePrefs;
   printSettings: PrintSettings;
+  isOnline: boolean;
+  browserOnline: boolean;
+  offlineMode: boolean;
+  onToggleOfflineMode: (offline: boolean) => void;
   onChangeFramePrefs: (next: StudioFramePrefs) => void;
   onClearCache: (scope: 'photos' | 'frames' | 'all' | 'expired_links') => Promise<void>;
 }
@@ -26,6 +41,10 @@ export function SettingsView({
   frames,
   framePrefs,
   printSettings,
+  isOnline,
+  browserOnline,
+  offlineMode,
+  onToggleOfflineMode,
   onChangeFramePrefs,
   onClearCache,
 }: SettingsViewProps) {
@@ -57,12 +76,149 @@ export function SettingsView({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border-2 border-[#0f2942] bg-[#0284c7] px-6 py-5 text-white shadow-[0_5px_0_#0f2942]">
+      <div className="rounded-2xl border-2 border-[#0f2942] bikini-banner-bg px-6 py-5 text-white shadow-[0_5px_0_#0f2942]">
         <h1 className="sponge-title text-3xl sm:text-4xl">SETTINGS</h1>
         <p className="mt-1 text-sm font-semibold text-[#e0f2fe]">
-          Configure Studio default frames, review 4×6 print configurations, and safely clear unreferenced assets.
+          Switch booth mode, choose Studio default frames, review 4×6 print specifications, and manage asset cache.
         </p>
       </div>
+
+      {/* Dedicated Booth Mode Card (Outside Print Configurations) */}
+      <section className="rounded-2xl border-2 border-[#0f2942] bg-white/95 p-6 shadow-[0_5px_0_#0f2942] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#bae6fd] pb-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {isOnline ? (
+              <Wifi className="h-5 w-5 shrink-0 text-[#059669]" aria-hidden="true" />
+            ) : (
+              <WifiOff className="h-5 w-5 shrink-0 text-[#be123c]" aria-hidden="true" />
+            )}
+            <div className="min-w-0">
+              <h2 className="font-display text-xl font-bold text-[#0f2942]">
+                Booth Mode
+              </h2>
+              <p className="text-xs font-semibold text-[#335573]">
+                {!browserOnline
+                  ? 'No internet connection detected. Online features are paused automatically.'
+                  : isOnline
+                  ? 'Online Mode is active. Email delivery and QR sharing are available in strip previews.'
+                  : 'Offline Mode is active. QR Share and Send Email are hidden for local-only operation.'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={!browserOnline}
+            onClick={() => onToggleOfflineMode(!offlineMode)}
+            className={`rounded-xl border-2 border-[#0f2942] px-4 py-2 text-xs font-bold shadow-[0_2px_0_#0f2942] disabled:opacity-45 disabled:shadow-none whitespace-nowrap cursor-pointer ${
+              isOnline
+                ? 'bg-white text-[#0f2942] hover:bg-[#ffe4e6]'
+                : 'sponge-btn-yellow text-[#0f2942]'
+            }`}
+          >
+            {isOnline ? 'Switch to Offline Mode' : 'Switch to Online Mode'}
+          </button>
+        </div>
+
+        {/* Status Summary Grid */}
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div
+            className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 ${
+              isOnline
+                ? 'border-[#059669]/40 bg-[#ecfdf5]'
+                : 'border-[#e11d48]/35 bg-[#fff1f2]'
+            }`}
+          >
+            {isOnline ? (
+              <Wifi className="h-4 w-4 shrink-0 text-[#059669]" aria-hidden="true" />
+            ) : (
+              <WifiOff className="h-4 w-4 shrink-0 text-[#be123c]" aria-hidden="true" />
+            )}
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-[#47627d]">
+                Connection
+              </div>
+              <div className="text-xs font-extrabold text-[#0f2942] truncate">
+                {isOnline
+                  ? 'Online Mode'
+                  : browserOnline
+                  ? 'Offline Mode'
+                  : 'Offline (No Internet)'}
+              </div>
+            </div>
+          </div>
+
+          <div
+            className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 ${
+              isOnline && shareConfig.emailReady
+                ? 'border-[#059669]/40 bg-[#ecfdf5]'
+                : 'border-[#bae6fd] bg-[#f0f9ff]'
+            }`}
+          >
+            <Mail
+              className={`h-4 w-4 shrink-0 ${
+                isOnline && shareConfig.emailReady ? 'text-[#059669]' : 'text-[#0891b2]'
+              }`}
+              aria-hidden="true"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-[#47627d]">
+                Email Delivery
+              </div>
+              <div className="flex items-center gap-1 text-xs font-extrabold text-[#0f2942] truncate">
+                {!isOnline ? (
+                  <span>Disabled (Offline)</span>
+                ) : shareConfig.emailReady ? (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#059669]" aria-hidden="true" />
+                    <span>Email Ready</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-3.5 w-3.5 shrink-0 text-[#d97706]" aria-hidden="true" />
+                    <span>Needs SMTP in .env</span>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div
+            className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 ${
+              isOnline && shareConfig.ready
+                ? 'border-[#059669]/40 bg-[#ecfdf5]'
+                : 'border-[#bae6fd] bg-[#f0f9ff]'
+            }`}
+          >
+            <QrCode
+              className={`h-4 w-4 shrink-0 ${
+                isOnline && shareConfig.ready ? 'text-[#059669]' : 'text-[#0891b2]'
+              }`}
+              aria-hidden="true"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-[#47627d]">
+                QR Share
+              </div>
+              <div className="flex items-center gap-1 text-xs font-extrabold text-[#0f2942] truncate">
+                {!isOnline ? (
+                  <span>Disabled (Offline)</span>
+                ) : shareConfig.ready ? (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#059669]" aria-hidden="true" />
+                    <span>Share Ready ({shareConfig.hours}h TTL)</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-3.5 w-3.5 shrink-0 text-[#d97706]" aria-hidden="true" />
+                    <span>Needs Cloudinary in .env</span>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Studio Default Frame Behavior */}
       <section className="rounded-2xl border-2 border-[#0f2942] bg-white/95 p-6 shadow-[0_5px_0_#0f2942] space-y-4">
@@ -102,10 +258,10 @@ export function SettingsView({
                 key={opt.id}
                 type="button"
                 onClick={() => setMode(opt.id)}
-                className={`rounded-xl border-2 p-4 text-left transition-all duration-150 active:scale-[0.98] cursor-pointer ${
+                className={`rounded-xl border-2 p-4 text-left cursor-pointer ${
                   active
                     ? 'border-[#0f2942] sponge-yellow-soft shadow-[0_3px_0_#0f2942]'
-                    : 'border-[#bae6fd] bg-[#f0f9ff] hover:border-[#0891b2]'
+                    : 'border-[#0f2942]/35 bg-[#f0f9ff] shadow-[0_2px_0_#bae6fd] hover:border-[#0f2942]'
                 }`}
               >
                 <div className="font-display text-sm font-bold text-[#0f2942]">{opt.title}</div>
@@ -158,23 +314,18 @@ export function SettingsView({
         )}
       </section>
 
-      {/* Dedicated Print Configurations Card (Non-editable) */}
+      {/* Dedicated Print Configurations Card (Print-only settings) */}
       <section className="rounded-2xl border-2 border-[#0f2942] bg-white/95 p-6 shadow-[0_5px_0_#0f2942] space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#bae6fd] pb-3">
-          <div className="flex items-center gap-2.5">
-            <Printer className="h-5 w-5 text-[#0891b2]" aria-hidden="true" />
-            <div>
-              <h2 className="font-display text-xl font-bold text-[#0f2942]">
-                Print Configurations
-              </h2>
-              <p className="text-xs font-semibold text-[#335573]">
-                Fixed 4 in × 6 in print details used when printing from MIDSnapped Strips.
-              </p>
-            </div>
+        <div className="flex items-center gap-2.5 border-b border-[#bae6fd] pb-3">
+          <Printer className="h-5 w-5 text-[#0891b2]" aria-hidden="true" />
+          <div>
+            <h2 className="font-display text-xl font-bold text-[#0f2942]">
+              Print Configurations
+            </h2>
+            <p className="text-xs font-semibold text-[#335573]">
+              Fixed 4 in × 6 in print details used when printing from MIDSnapped Strips.
+            </p>
           </div>
-          <span className="text-xs font-bold text-[#0891b2]">
-            {shareConfig.ready ? `QR Share: Active (${shareConfig.hours}h TTL)` : 'QR Share: Local mode'}
-          </span>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -277,7 +428,7 @@ export function SettingsView({
               type="button"
               disabled={cache.photos.unreferenced === 0 || busyScope !== null}
               onClick={() => void trigger('photos')}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0f2942] bg-white px-3 py-2 text-xs font-bold text-[#0f2942] hover-sponge-yellow disabled:opacity-45 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0f2942] bg-white px-3 py-2 text-xs font-bold text-[#0f2942] shadow-[0_2px_0_#0f2942] hover-sponge-yellow disabled:opacity-45 disabled:shadow-none cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear Unreferenced Photos</span>
@@ -307,7 +458,7 @@ export function SettingsView({
               type="button"
               disabled={cache.frames.unreferenced === 0 || busyScope !== null}
               onClick={() => void trigger('frames')}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0f2942] bg-white px-3 py-2 text-xs font-bold text-[#0f2942] hover-sponge-yellow disabled:opacity-45 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0f2942] bg-white px-3 py-2 text-xs font-bold text-[#0f2942] shadow-[0_2px_0_#0f2942] hover-sponge-yellow disabled:opacity-45 disabled:shadow-none cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear Unreferenced Frames</span>

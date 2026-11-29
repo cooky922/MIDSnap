@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, Edit3, ExternalLink, Eye, Search, Trash2, X } from 'lucide-react';
+import { Clock, Copy, Download, Edit3, ExternalLink, Eye, Printer, Search, Trash2, X } from 'lucide-react';
 import { formatTimeAgo } from '../lib/api';
 import { exportStripImage, parseSvgFrame } from '../lib/photostrip';
 import type { StripItem, StudioSlot } from '../types';
 
 interface GalleryViewProps {
   strips: StripItem[];
+  isOnline: boolean;
   onOpenStrip: (strip: StripItem) => void;
   onEditStrip: (strip: StripItem) => void;
   onDuplicateStrip: (strip: StripItem) => Promise<void>;
@@ -15,6 +16,7 @@ interface GalleryViewProps {
 
 export function GalleryView({
   strips,
+  isOnline,
   onOpenStrip,
   onEditStrip,
   onDuplicateStrip,
@@ -32,7 +34,6 @@ export function GalleryView({
     return strips.filter(
       (s) =>
         s.code.toLowerCase().includes(q) ||
-        s.title.toLowerCase().includes(q) ||
         s.frameName.toLowerCase().includes(q) ||
         s.frameTag.toLowerCase().includes(q)
     );
@@ -111,7 +112,7 @@ export function GalleryView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-[#0f2942] bg-[#0284c7] px-6 py-5 text-white shadow-[0_5px_0_#0f2942]">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-[#0f2942] bikini-banner-bg px-6 py-5 text-white shadow-[0_5px_0_#0f2942]">
         <div>
           <h1 className="sponge-title text-3xl sm:text-4xl">MIDSNAPPED STRIPS</h1>
           <p className="mt-1 text-sm font-semibold text-[#e0f2fe]">
@@ -129,7 +130,7 @@ export function GalleryView({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search ID, title, tag..."
+              placeholder="Search ID, frame, tag..."
               className="w-56 rounded-xl border-2 border-[#0f2942] bg-white py-2 pl-9 pr-3 text-xs font-bold text-[#0f2942] outline-none placeholder:text-[#64748b]"
             />
           </div>
@@ -172,37 +173,42 @@ export function GalleryView({
                 type="button"
                 onClick={() => setPreviewStrip(s)}
                 className="shrink-0 overflow-hidden rounded-xl border-2 border-[#0891b2] bg-[#e0f2fe] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#facc15]"
-                aria-label={`Preview ${s.title}`}
+                aria-label={`Preview ${s.code}`}
               >
                 <img
                   src={s.thumbUrl}
-                  alt={s.title}
+                  alt={`Strip ${s.code}`}
                   className="h-36 w-24 object-cover"
                 />
               </button>
 
               <div className="flex flex-1 min-w-0 flex-col justify-between">
                 <div>
-                  <div className="font-mono-num text-xs font-bold text-[#0891b2]">
-                    {s.code}
-                  </div>
                   <h2
                     onClick={() => setPreviewStrip(s)}
-                    className="mt-0.5 font-display text-lg font-bold text-[#0f2942] truncate cursor-pointer hover:text-[#0891b2]"
-                    title={s.title}
+                    className="font-mono-num font-display text-lg font-bold text-[#0f2942] truncate cursor-pointer hover:text-[#0891b2]"
+                    title={s.code}
                   >
-                    {s.title}
+                    {s.code}
                   </h2>
-                  <p className="text-xs font-semibold text-[#335573] truncate">
-                    {s.frameName}
-                    {s.frameTag ? ` · ${s.frameTag}` : ''}
-                  </p>
-                  <div className="mt-1.5 font-mono-num text-xs font-bold text-[#0f2942]">
-                    <span>{s.dl} dl</span>
-                    <span className="mx-1.5 text-[#94a3b8]">·</span>
-                    <span>{s.pr} print</span>
-                    <span className="mx-1.5 text-[#94a3b8]">·</span>
-                    <span className="text-[#335573]">{formatTimeAgo(s.createdAt)}</span>
+                  {s.frameTag && (
+                    <p className="text-xs font-bold text-[#0369a1] truncate">
+                      {s.frameTag}
+                    </p>
+                  )}
+                  <div className="mt-2 flex flex-wrap gap-1.5 font-mono-num text-[11px] font-bold">
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#0f2942]/30 bg-[#f0f9ff] px-2 py-0.5 text-[#0369a1]">
+                      <Download className="h-3 w-3" aria-hidden="true" />
+                      <span>{s.dl} dl</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#0f2942]/30 bg-[#fefce8] px-2 py-0.5 text-[#0f2942]">
+                      <Printer className="h-3 w-3" aria-hidden="true" />
+                      <span>{s.pr} print</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#0f2942]/20 bg-white px-2 py-0.5 text-[#335573]">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      <span>{formatTimeAgo(s.createdAt)}</span>
+                    </span>
                   </div>
                 </div>
 
@@ -235,7 +241,7 @@ export function GalleryView({
                     type="button"
                     onClick={() => void onDuplicateStrip(s)}
                     title="Duplicate strip"
-                    aria-label={`Duplicate ${s.title}`}
+                    aria-label={`Duplicate ${s.code}`}
                     className="inline-flex items-center justify-center rounded-lg border border-[#bae6fd] bg-white px-2 py-1.5 text-xs font-bold text-[#0f2942] hover:bg-[#f0f9ff] cursor-pointer"
                   >
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
@@ -244,7 +250,7 @@ export function GalleryView({
                     type="button"
                     onClick={() => void onDeleteStrip(s)}
                     title="Delete strip"
-                    aria-label={`Delete ${s.title}`}
+                    aria-label={`Delete ${s.code}`}
                     className="inline-flex items-center justify-center rounded-lg border border-[#fecdd3] bg-[#fff1f2] px-2 py-1.5 text-xs font-bold text-[#be123c] hover:bg-[#ffe4e6] cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -259,21 +265,22 @@ export function GalleryView({
       {/* Full-Size Strip Image Preview Lightbox */}
       {previewStrip && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f2942]/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0891b2]/55 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label={`Full preview of ${previewStrip.title}`}
+          aria-label={`Full preview of ${previewStrip.code}`}
         >
           <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border-2 border-[#0f2942] bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b-2 border-[#0f2942] sponge-btn-yellow px-5 py-3">
               <div className="min-w-0">
-                <h2 className="font-display text-lg font-bold text-[#0f2942] truncate">
-                  {previewStrip.title}
+                <h2 className="font-mono-num font-display text-lg font-bold text-[#0f2942] truncate">
+                  {previewStrip.code}
                 </h2>
-                <p className="text-xs font-bold text-[#0369a1] truncate">
-                  ID {previewStrip.code} · {previewStrip.frameName}
-                  {previewStrip.frameTag ? ` (${previewStrip.frameTag})` : ''}
-                </p>
+                {previewStrip.frameTag && (
+                  <p className="text-xs font-bold text-[#0369a1] truncate">
+                    {previewStrip.frameTag}
+                  </p>
+                )}
               </div>
               <button
                 type="button"
@@ -288,7 +295,7 @@ export function GalleryView({
             <div className="flex-1 overflow-auto bg-[#e0f2fe] p-5 flex flex-col items-center justify-center">
               <img
                 src={fullPreviewUrl || previewStrip.thumbUrl}
-                alt={`Full preview of ${previewStrip.title}`}
+                alt={`Full preview of ${previewStrip.code}`}
                 className="max-h-[65vh] w-auto max-w-full rounded-xl border-2 border-[#0f2942] bg-white object-contain shadow-lg"
               />
               {renderingPreview && (
@@ -306,7 +313,7 @@ export function GalleryView({
                   setPreviewStrip(null);
                   onEditStrip(s);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0f2942] bg-[#f0f9ff] px-4 py-2 text-xs font-bold text-[#0f2942] hover:bg-[#e0f2fe] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0f2942] bg-[#f0f9ff] px-4 py-2 text-xs font-bold text-[#0f2942] shadow-[0_2px_0_#0f2942] hover:bg-[#e0f2fe] cursor-pointer"
               >
                 <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Edit in Studio</span>
@@ -318,10 +325,10 @@ export function GalleryView({
                   setPreviewStrip(null);
                   onOpenStrip(s);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0f2942] sponge-btn-yellow px-4 py-2 text-xs font-bold text-[#0f2942] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0f2942] sponge-btn-yellow px-4 py-2 text-xs font-bold text-[#0f2942] shadow-[0_2px_0_#0f2942] cursor-pointer"
               >
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download / Print / QR</span>
+                <span>{isOnline ? 'Download / Print / Share' : 'Download / Print'}</span>
               </button>
             </div>
           </div>

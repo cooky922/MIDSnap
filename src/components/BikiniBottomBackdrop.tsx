@@ -62,7 +62,7 @@ export function BikiniBottomBackdrop() {
     tileEl.replaceChildren();
     const rc = rough.svg(svgEl);
 
-    // Subtle hand-drawn bamboo & ocean wave ribs (#MIDSA1om motif)
+    // Subtle hand-drawn bamboo & ocean wave ribs (Bikini Bottom motif)
     const bambooXs = [36, 118, 204];
     for (let i = 0; i < bambooXs.length; i++) {
       const x = bambooXs[i];
@@ -70,16 +70,16 @@ export function BikiniBottomBackdrop() {
         rc.line(x, 0, x + 2, 260, {
           seed: 10 + i,
           roughness: 1.4,
-          stroke: 'rgba(15, 23, 42, 0.28)',
-          strokeWidth: 2.2,
+          stroke: 'rgba(255, 255, 255, 0.26)',
+          strokeWidth: 2.4,
         })
       );
       tileEl.appendChild(
         rc.line(x + 26, 0, x + 28, 260, {
           seed: 20 + i,
           roughness: 1.2,
-          stroke: 'rgba(34, 211, 238, 0.16)',
-          strokeWidth: 1.4,
+          stroke: 'rgba(253, 224, 71, 0.22)',
+          strokeWidth: 1.6,
         })
       );
     }
@@ -273,7 +273,7 @@ export function BikiniBottomBackdrop() {
 
   return (
     <div
-      className="fixed inset-0 -z-10 pointer-events-none select-none overflow-hidden bg-[#0891b2]"
+      className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bikini-banner-bg"
       aria-hidden="true"
     >
       {/* Bikini Bottom Underwater Scenery Base Layer */}

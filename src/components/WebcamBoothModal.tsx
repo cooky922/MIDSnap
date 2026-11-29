@@ -137,7 +137,7 @@ export function WebcamBoothModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f2942]/65 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0891b2]/55 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="booth-title"
@@ -163,10 +163,12 @@ export function WebcamBoothModal({
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#e2dcc5] bg-[#0f2942]">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border-2 border-[#0f2942] bikini-banner-bg">
             {camError ? (
               <div className="flex h-full flex-col items-center justify-center p-6 text-center text-white">
-                <p className="text-sm font-semibold text-[#bae6fd]">{camError}</p>
+                <p className="rounded-xl border-2 border-[#0f2942] bg-white/95 px-4 py-3 text-sm font-bold text-[#0f2942] shadow-[0_3px_0_#0f2942]">
+                  {camError}
+                </p>
               </div>
             ) : (
               <video
@@ -179,7 +181,7 @@ export function WebcamBoothModal({
             )}
 
             {countdown !== null && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0f2942]/35">
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0891b2]/30">
                 <span className="font-display text-8xl font-bold text-[#facc15] drop-shadow-[0_4px_0_#0f2942] tabular-nums">
                   {countdown}
                 </span>
@@ -201,9 +203,9 @@ export function WebcamBoothModal({
                   type="button"
                   disabled={running}
                   onClick={() => setTimerSec(sec)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`rounded-lg border-2 border-[#0f2942] px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer shadow-[0_2px_0_#0f2942] ${
                     timerSec === sec
-                      ? 'bg-[#0284c7] text-white'
+                      ? 'sponge-btn-ocean text-white'
                       : 'bg-[#f0f9ff] text-[#0f2942] hover:bg-[#e0f2fe]'
                   }`}
                 >
@@ -214,10 +216,10 @@ export function WebcamBoothModal({
                 type="button"
                 disabled={running}
                 onClick={() => setMirrored((m) => !m)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border-2 border-[#0f2942] px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer shadow-[0_2px_0_#0f2942] ${
                   mirrored
-                    ? 'bg-[#0f2942] text-white'
-                    : 'bg-[#faf8f0] text-[#0f2942] border border-[#e2dcc5]'
+                    ? 'sponge-btn-yellow text-[#0f2942]'
+                    : 'bg-white text-[#0f2942] hover:bg-[#f0f9ff]'
                 }`}
               >
                 <FlipHorizontal2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -229,7 +231,7 @@ export function WebcamBoothModal({
               <button
                 type="button"
                 onClick={handleCancel}
-                className="rounded-xl border border-[#e2dcc5] bg-white px-4 py-2 text-sm font-bold text-[#0f2942] hover:bg-[#faf8f0] whitespace-nowrap shrink-0 cursor-pointer"
+                className="rounded-xl border-2 border-[#0f2942] bg-white px-4 py-2 text-sm font-bold text-[#0f2942] shadow-[0_2px_0_#0f2942] hover:bg-[#faf8f0] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Cancel
               </button>
@@ -237,7 +239,7 @@ export function WebcamBoothModal({
                 type="button"
                 disabled={running || Boolean(camError)}
                 onClick={runSequence}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0284c7] px-5 py-2 text-sm font-bold text-white hover:bg-[#0369a1] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-[#0f2942] sponge-btn-ocean px-5 py-2 text-sm font-bold text-white shadow-[0_3px_0_#0f2942] disabled:opacity-50 disabled:shadow-none whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {running ? (
                   <>

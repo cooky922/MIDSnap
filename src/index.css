@@ -29,7 +29,18 @@ body {
   color: var(--navy-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  background-color: #1e1b4b;
+  background-color: #06b6d4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='-60 -60 120 120'%3E%3Cg fill='none' stroke='rgba(253,224,71,0.24)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3C/g%3E%3Ccircle cx='40' cy='-36' r='6' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.34)' stroke-width='1.5'/%3E%3Ccircle cx='-42' cy='38' r='4' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.28)' stroke-width='1.5'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 44px,
+      rgba(253, 224, 71, 0.1) 44px,
+      rgba(253, 224, 71, 0.1) 52px
+    ),
+    linear-gradient(135deg, #22d3ee 0%, #0891b2 55%, #0284c7 100%);
+  background-size: 120px 120px, auto, auto;
 }
 
 .font-sponge {
@@ -85,52 +96,72 @@ body {
     0 2px 0 #ca8a04,
     0 4px 0 #0f2942,
     0 6px 0 #0f2942,
-    0 8px 0 #0c4a6e,
-    0 10px 0 #082f49,
+    0 8px 0 #0891b2,
+    0 10px 0 #0e7490,
     -2px -2px 0 #0f2942,
     2px -2px 0 #0f2942,
     -2px 2px 0 #0f2942,
     2px 2px 0 #0f2942,
-    0 14px 22px rgba(8, 47, 73, 0.65);
+    0 14px 22px rgba(8, 145, 178, 0.45);
 }
 
-/* Bikini Bottom & #MIDSA1om Patterned Banners (never plain flat blue) */
+/* Bikini Bottom Patterned Banners & Bars (bubbles, stripes, sea flowers - NEVER solid dark blue) */
 .bikini-banner-bg {
   background-color: #0891b2;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='-60 -60 120 120'%3E%3Cg fill='none' stroke='rgba(253,224,71,0.18)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3C/g%3E%3Ccircle cx='40' cy='-36' r='6' fill='rgba(255,255,255,0.12)' stroke='rgba(255,255,255,0.22)' stroke-width='1.5'/%3E%3Ccircle cx='-42' cy='38' r='4' fill='rgba(255,255,255,0.12)' stroke='rgba(255,255,255,0.2)' stroke-width='1.5'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='-60 -60 120 120'%3E%3Cg fill='none' stroke='rgba(253,224,71,0.28)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3C/g%3E%3Cg fill='none' stroke='rgba(244,114,182,0.22)' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' transform='translate(44,36) scale(0.45)'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3C/g%3E%3Ccircle cx='40' cy='-36' r='7' fill='rgba(255,255,255,0.18)' stroke='rgba(255,255,255,0.42)' stroke-width='1.8'/%3E%3Ccircle cx='-42' cy='38' r='4.5' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.36)' stroke-width='1.5'/%3E%3Ccircle cx='-38' cy='-36' r='3' fill='rgba(255,255,255,0.22)'/%3E%3C/svg%3E"),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.05) 0px,
-      rgba(255, 255, 255, 0.05) 44px,
-      rgba(15, 23, 42, 0.16) 44px,
-      rgba(15, 23, 42, 0.16) 48px
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 42px,
+      rgba(253, 224, 71, 0.11) 42px,
+      rgba(253, 224, 71, 0.11) 50px,
+      rgba(34, 211, 238, 0.12) 50px,
+      rgba(34, 211, 238, 0.12) 56px
     ),
-    linear-gradient(125deg, #0891b2 0%, #1d4ed8 55%, #4c1d95 100%);
+    linear-gradient(125deg, #06b6d4 0%, #0891b2 48%, #0ea5e9 100%);
   background-size: 120px 120px, auto, auto;
 }
 
-/* Translucent Bikini Bottom + #MIDSA1om Striped Pattern Layer over the Scenery Image */
+/* Translucent Bikini Bottom Striped, Flower & Bubble Pattern Layer over the Scenery Image */
 .bikini-backdrop-overlay {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke='rgba(253,224,71,0.24)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3C/g%3E%3Ccircle cx='42' cy='-38' r='7' fill='rgba(255,255,255,0.14)' stroke='rgba(255,255,255,0.34)' stroke-width='1.6'/%3E%3Ccircle cx='-44' cy='40' r='4.5' fill='rgba(255,255,255,0.14)' stroke='rgba(255,255,255,0.3)' stroke-width='1.5'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144' viewBox='-72 -72 144 144'%3E%3Cg fill='none' stroke='rgba(253,224,71,0.32)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3C/g%3E%3Cg fill='none' stroke='rgba(244,114,182,0.24)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' transform='translate(-48, -42) scale(0.55)'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3C/g%3E%3Ccircle cx='46' cy='-42' r='8' fill='rgba(255,255,255,0.18)' stroke='rgba(255,255,255,0.48)' stroke-width='1.8'/%3E%3Ccircle cx='-48' cy='44' r='5' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.4)' stroke-width='1.5'/%3E%3Ccircle cx='48' cy='44' r='3.5' fill='rgba(255,255,255,0.22)'/%3E%3C/svg%3E"),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.06) 0px,
-      rgba(255, 255, 255, 0.06) 48px,
-      rgba(15, 23, 42, 0.18) 48px,
-      rgba(15, 23, 42, 0.18) 54px
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 48px,
+      rgba(253, 224, 71, 0.09) 48px,
+      rgba(253, 224, 71, 0.09) 56px,
+      rgba(34, 211, 238, 0.08) 56px,
+      rgba(34, 211, 238, 0.08) 64px
     ),
-    linear-gradient(125deg, rgba(8, 145, 178, 0.28) 0%, rgba(29, 78, 216, 0.25) 55%, rgba(76, 29, 149, 0.36) 100%);
-  background-size: 128px 128px, auto, auto;
+    linear-gradient(125deg, rgba(34, 211, 238, 0.14) 0%, rgba(14, 165, 233, 0.12) 55%, rgba(6, 182, 212, 0.18) 100%);
+  background-size: 144px 144px, auto, auto;
 }
 
 .bikini-sidebar-bg {
-  background-color: #0369a1;
+  background-color: #0891b2;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='-48 -48 96 96'%3E%3Cg fill='none' stroke='rgba(34,211,238,0.18)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0-8 C-9-26 9-26 0-8 M8-2 C26-11 27 8 8-2 M5 6 C20 22 2 29 5 6 M-5 6 C-2 29 -20 22 -5 6 M-8-2 C-27 8 -26-11 -8-2'/%3E%3Ccircle cx='0' cy='0' r='5'/%3E%3C/g%3E%3Ccircle cx='28' cy='-28' r='5' fill='rgba(255,255,255,0.08)' stroke='rgba(255,255,255,0.18)' stroke-width='1.2'/%3E%3Ccircle cx='-28' cy='26' r='3.5' fill='rgba(255,255,255,0.08)'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #0891b2 0%, #0369a1 52%, #312e81 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='-48 -48 96 96'%3E%3Cg fill='none' stroke='rgba(253,224,71,0.22)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0-8 C-9-26 9-26 0-8 M8-2 C26-11 27 8 8-2 M5 6 C20 22 2 29 5 6 M-5 6 C-2 29 -20 22 -5 6 M-8-2 C-27 8 -26-11 -8-2'/%3E%3Ccircle cx='0' cy='0' r='5'/%3E%3C/g%3E%3Ccircle cx='28' cy='-28' r='5' fill='rgba(255,255,255,0.14)' stroke='rgba(255,255,255,0.32)' stroke-width='1.4'/%3E%3Ccircle cx='-28' cy='26' r='3.5' fill='rgba(255,255,255,0.14)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #06b6d4 0%, #0891b2 55%, #0ea5e9 100%);
   background-size: 96px 96px, auto;
+}
+
+/* SpongeBob Krusty Krab / Bikini Bottom Cartoon Wood Texture (Sidebar & Dropdown Only) */
+.spongebob-wood-bg {
+  background-color: #9c5b25;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' fill='none'/%3E%3Cg fill='none' stroke='rgba(69,26,3,0.34)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M0 24 Q40 20 80 25 T160 23'/%3E%3Cpath d='M0 58 Q48 63 96 57 T160 59'/%3E%3Cpath d='M0 96 Q36 91 78 97 T160 95'/%3E%3Cpath d='M0 134 Q52 138 104 132 T160 135'/%3E%3Cellipse cx='44' cy='40' rx='11' ry='4.5' stroke-width='1.8'/%3E%3Cellipse cx='44' cy='40' rx='4' ry='1.6' stroke-width='1.4'/%3E%3Cellipse cx='118' cy='115' rx='13' ry='5' stroke-width='1.8'/%3E%3Cellipse cx='118' cy='115' rx='4.5' ry='1.8' stroke-width='1.4'/%3E%3Cpath d='M16 74 C36 70 52 79 72 75' stroke='rgba(253,224,71,0.12)' stroke-width='1.6'/%3E%3Cpath d='M92 14 C112 10 128 19 148 15' stroke='rgba(253,224,71,0.12)' stroke-width='1.6'/%3E%3C/g%3E%3Cg stroke='rgba(45,16,2,0.42)' stroke-width='2'%3E%3Cline x1='0' y1='80' x2='160' y2='80'/%3E%3Cline x1='80' y1='0' x2='80' y2='80'/%3E%3Cline x1='32' y1='80' x2='32' y2='160'/%3E%3C/g%3E%3Ccircle cx='72' cy='8' r='2' fill='rgba(45,16,2,0.45)'/%3E%3Ccircle cx='88' cy='8' r='2' fill='rgba(45,16,2,0.45)'/%3E%3Ccircle cx='24' cy='88' r='2' fill='rgba(45,16,2,0.45)'/%3E%3Ccircle cx='40' cy='88' r='2' fill='rgba(45,16,2,0.45)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 226, 173, 0.08) 0px,
+      rgba(255, 226, 173, 0.08) 38px,
+      rgba(69, 26, 3, 0.14) 38px,
+      rgba(69, 26, 3, 0.14) 41px
+    ),
+    linear-gradient(180deg, #b87333 0%, #9c5b25 50%, #834719 100%);
+  background-size: 160px 160px, auto, auto;
 }
 
 /* SpongeBob Porous Yellow Pattern (works on both buttons and full surfaces) */
@@ -159,21 +190,122 @@ a.sponge-btn-yellow:hover,
   background-size: 64px 64px, auto;
 }
 
-/* Bikini Bottom Ocean Bubble & Flower Button Pattern */
+/* Bikini Bottom Ocean Bubble, Stripe & Flower Button Pattern */
 .sponge-btn-ocean {
   background-color: #0891b2;
   background-image:
-    radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.22) 5px, transparent 5.5px),
-    radial-gradient(circle at 78% 72%, rgba(34, 211, 238, 0.28) 7px, transparent 7.5px),
-    radial-gradient(circle at 84% 24%, rgba(255, 255, 255, 0.16) 3.5px, transparent 4px),
-    linear-gradient(135deg, #0891b2 0%, #1d4ed8 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='-36 -36 72 72'%3E%3Cg fill='none' stroke='rgba(253,224,71,0.22)' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' transform='scale(0.55)'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3C/g%3E%3Ccircle cx='22' cy='-20' r='4.5' fill='rgba(255,255,255,0.2)' stroke='rgba(255,255,255,0.38)' stroke-width='1.2'/%3E%3Ccircle cx='-24' cy='22' r='3' fill='rgba(255,255,255,0.18)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 24px,
+      rgba(34, 211, 238, 0.1) 24px,
+      rgba(34, 211, 238, 0.1) 28px
+    ),
+    linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+  background-size: 72px 72px, auto, auto;
 }
 .sponge-btn-ocean:hover:not(:disabled) {
   background-image:
-    radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.28) 5px, transparent 5.5px),
-    radial-gradient(circle at 78% 72%, rgba(34, 211, 238, 0.36) 7px, transparent 7.5px),
-    radial-gradient(circle at 84% 24%, rgba(255, 255, 255, 0.22) 3.5px, transparent 4px),
-    linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='-36 -36 72 72'%3E%3Cg fill='none' stroke='rgba(253,224,71,0.3)' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' transform='scale(0.55)'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3C/g%3E%3Ccircle cx='22' cy='-20' r='4.5' fill='rgba(255,255,255,0.26)' stroke='rgba(255,255,255,0.45)' stroke-width='1.2'/%3E%3Ccircle cx='-24' cy='22' r='3' fill='rgba(255,255,255,0.24)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.09) 0px,
+      rgba(255, 255, 255, 0.09) 24px,
+      rgba(34, 211, 238, 0.14) 24px,
+      rgba(34, 211, 238, 0.14) 28px
+    ),
+    linear-gradient(135deg, #22d3ee 0%, #0ea5e9 100%);
+  background-size: 72px 72px, auto, auto;
+}
+
+/* Tactile Arcade / Cartoon Button Physics:
+   - Hover: lowers slightly with smooth easing and reduces bottom lip shadow
+   - Active (pressed): sinks down into socket with collapsed lip + inset shadow */
+@layer base {
+  button:not([data-flat]),
+  a.btn-tactile {
+    --btn-lip: 3px;
+    --btn-hover-drop: 1.5px;
+    transition:
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease,
+      filter 140ms ease;
+    will-change: transform;
+  }
+
+  button:not([data-flat]):not(:disabled):hover,
+  a.btn-tactile:hover {
+    transform: translateY(var(--btn-hover-drop));
+    filter: brightness(1.03);
+  }
+
+  button:not([data-flat]):not(:disabled):active,
+  a.btn-tactile:active {
+    transform: translateY(var(--btn-lip)) scale(0.985);
+    filter: brightness(0.97);
+  }
+}
+
+.btn-press {
+  --btn-lip: 4px;
+  --btn-hover-drop: 2px;
+  box-shadow: 0 4px 0 #0f2942;
+}
+.btn-press:hover:not(:disabled) {
+  box-shadow: 0 2px 0 #0f2942;
+}
+.btn-press:active:not(:disabled) {
+  box-shadow: 0 0 0 #0f2942, inset 0 2px 4px rgba(15, 41, 66, 0.28);
+}
+
+.btn-press-sm {
+  --btn-lip: 2.5px;
+  --btn-hover-drop: 1.25px;
+  box-shadow: 0 2.5px 0 #0f2942;
+}
+.btn-press-sm:hover:not(:disabled) {
+  box-shadow: 0 1.25px 0 #0f2942;
+}
+.btn-press-sm:active:not(:disabled) {
+  box-shadow: 0 0 0 #0f2942, inset 0 2px 3px rgba(15, 41, 66, 0.25);
+}
+
+/* Override any Tailwind shadow-[0_..._#0f2942] on hovered/active tactile buttons so the lip shrinks cleanly */
+button:not([data-flat])[class*="shadow-[0_4px_0_#0f2942]"]:not(:disabled) {
+  --btn-lip: 4px;
+  --btn-hover-drop: 2px;
+}
+button:not([data-flat])[class*="shadow-[0_4px_0_#0f2942]"]:not(:disabled):hover {
+  box-shadow: 0 2px 0 #0f2942;
+}
+button:not([data-flat])[class*="shadow-[0_4px_0_#0f2942]"]:not(:disabled):active {
+  box-shadow: 0 0 0 #0f2942, inset 0 2px 4px rgba(15, 41, 66, 0.28);
+}
+
+button:not([data-flat])[class*="shadow-[0_3px_0_#0f2942]"]:not(:disabled) {
+  --btn-lip: 3px;
+  --btn-hover-drop: 1.5px;
+}
+button:not([data-flat])[class*="shadow-[0_3px_0_#0f2942]"]:not(:disabled):hover {
+  box-shadow: 0 1.5px 0 #0f2942;
+}
+button:not([data-flat])[class*="shadow-[0_3px_0_#0f2942]"]:not(:disabled):active {
+  box-shadow: 0 0 0 #0f2942, inset 0 2px 4px rgba(15, 41, 66, 0.25);
+}
+
+button:not([data-flat])[class*="shadow-[0_2px_0_#0f2942]"]:not(:disabled) {
+  --btn-lip: 2px;
+  --btn-hover-drop: 1px;
+}
+button:not([data-flat])[class*="shadow-[0_2px_0_#0f2942]"]:not(:disabled):hover {
+  box-shadow: 0 1px 0 #0f2942;
+}
+button:not([data-flat])[class*="shadow-[0_2px_0_#0f2942]"]:not(:disabled):active {
+  box-shadow: 0 0 0 #0f2942, inset 0 2px 3px rgba(15, 41, 66, 0.25);
 }
 
 /* Snapshot shutter & canvas pop animations */
@@ -189,14 +321,45 @@ a.sponge-btn-yellow:hover,
   100% { transform: scale(1); }
 }
 
-@keyframes toastIn {
-  from {
+@keyframes toastBubbleIn {
+  0% {
     opacity: 0;
-    transform: translate(-50%, 16px) scale(0.95);
+    transform: translate(-50%, 28px) scale(0.72);
   }
-  to {
+  55% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.05, 0.96);
+  }
+  80% {
+    transform: translate(-50%, 2px) scale(0.98, 1.03);
+  }
+  100% {
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes toastBubbleOut {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  35% {
+    opacity: 0.95;
+    transform: translate(-50%, -8px) scale(1.06, 0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 24px) scale(0.68);
+  }
+}
+
+@keyframes toastBubbleFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.12);
   }
 }
 
@@ -219,6 +382,17 @@ a.sponge-btn-yellow:hover,
   from {
     opacity: 0;
     transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawerInBottom {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -282,8 +456,16 @@ a.sponge-btn-yellow:hover,
   animation: snapBounce 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 
-.animate-toast-in {
-  animation: toastIn 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+.animate-toast-bubble-in {
+  animation: toastBubbleIn 0.42s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+.animate-toast-bubble-out {
+  animation: toastBubbleOut 0.28s cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
+}
+
+.animate-toast-bubble-float {
+  animation: toastBubbleFloat 2.2s ease-in-out infinite;
 }
 
 .animate-view-enter {
@@ -296,6 +478,10 @@ a.sponge-btn-yellow:hover,
 
 .animate-drawer-in {
   animation: drawerIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-drawer-bottom-in {
+  animation: drawerInBottom 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-bubble-rise {
@@ -326,30 +512,58 @@ a.sponge-btn-yellow:hover,
   }
 }
 
-/* 4x6 borderless print container */
+/* 4x6 borderless print container: keep offscreen (never display:none) so Chrome rasterizes images before window.print() */
 #print-root {
-  display: none;
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 4in;
+  height: auto;
+  pointer-events: none;
+  z-index: -1;
 }
 
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   html,
   body {
     margin: 0 !important;
     padding: 0 !important;
-    background: #fff !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    background-image: none !important;
   }
   body > *:not(#print-root) {
     display: none !important;
   }
   #print-root {
     display: block !important;
-    overflow: hidden;
-    box-sizing: border-box;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    z-index: auto !important;
+  }
+  #print-root .pg {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
   #print-root img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    visibility: visible !important;
+    opacity: 1 !important;
   }
 }

@@ -103,6 +103,7 @@ export interface CacheStats {
 
 export interface ShareConfig {
   ready: boolean;
+  emailReady?: boolean;
   hours: number;
   max: number;
 }

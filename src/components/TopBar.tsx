@@ -1,24 +1,35 @@
-import { Menu, X } from 'lucide-react';
-
 interface TopBarProps {
   mobileMenuOpen: boolean;
+  sidebarCollapsed: boolean;
   onToggleMobileMenu: () => void;
-  onGoStudio: () => void;
+  onToggleCollapse: () => void;
 }
 
 export function TopBar({
   mobileMenuOpen,
+  sidebarCollapsed,
   onToggleMobileMenu,
-  onGoStudio,
+  onToggleCollapse,
 }: TopBarProps) {
+  function handleTitleButtonClick() {
+    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+      onToggleCollapse();
+    } else {
+      onToggleMobileMenu();
+    }
+  }
+
   return (
     <header className="sticky top-0 z-40 border-b-2 border-[#0f2942] sponge-btn-yellow shadow-[0_4px_0_#0f2942]">
       <div className="flex h-14 md:h-16 w-full items-center justify-between px-4 md:px-6">
         <button
           type="button"
-          onClick={onGoStudio}
+          data-flat="true"
+          onClick={handleTitleButtonClick}
+          aria-expanded={mobileMenuOpen || !sidebarCollapsed}
+          aria-label="Toggle navigation menu"
+          title="Toggle navigation menu"
           className="group flex items-center gap-3 cursor-pointer transition-transform duration-150 active:scale-95"
-          title="MIDSnap Studio"
         >
           <img
             src="/logo.png"
@@ -28,21 +39,6 @@ export function TopBar({
           <span className="sponge-title-on-yellow text-2xl md:text-3xl leading-none whitespace-nowrap">
             MIDSNAP
           </span>
-        </button>
-
-        {/* Phone-only Sandwich Menu Button (hidden on tablet/desktop >= md) */}
-        <button
-          type="button"
-          onClick={onToggleMobileMenu}
-          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={mobileMenuOpen}
-          className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#0f2942] bg-[#0284c7] text-white shadow-[0_2px_0_#0f2942] transition-transform duration-150 hover:bg-[#0369a1] active:scale-90 cursor-pointer"
-        >
-          {mobileMenuOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
         </button>
       </div>
     </header>

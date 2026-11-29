@@ -6,7 +6,6 @@ import {
   Frame,
   Images,
   LogOut,
-  Menu,
   Settings,
 } from 'lucide-react';
 import type { AppTab, AuthUser } from '../types';
@@ -17,7 +16,6 @@ interface SidebarProps {
   mobileOpen: boolean;
   user: AuthUser;
   onSelectTab: (tab: AppTab) => void;
-  onToggleCollapse: () => void;
   onCloseMobile: () => void;
   onLogout: () => Promise<void>;
 }
@@ -119,7 +117,6 @@ export function Sidebar({
   mobileOpen,
   user,
   onSelectTab,
-  onToggleCollapse,
   onCloseMobile,
   onLogout,
 }: SidebarProps) {
@@ -139,44 +136,26 @@ export function Sidebar({
 
   return (
     <>
-      {/* Tablet & Desktop S Sidebar (SpongeBob porous yellow matching Title Bar T; zero black border lines at S/T intersection) */}
+      {/* Tablet & Desktop S Sidebar (SpongeBob Krusty Krab Wood Texture) */}
       <aside
-        className={`hidden md:flex flex-col shrink-0 md:sticky md:top-0 md:h-screen sponge-btn-yellow text-[#0f2942] transition-[width] duration-200 overflow-hidden z-40 ${
+        className={`hidden md:flex flex-col shrink-0 md:sticky md:top-0 md:h-screen spongebob-wood-bg text-[#fffbeb] border-r-2 border-[#0f2942] transition-[width] duration-200 overflow-hidden z-40 ${
           collapsed ? 'w-[72px]' : 'w-60'
         }`}
         aria-label="Main navigation"
       >
-        {/* Collapse Toggle Row — blends seamlessly with TopBar T without crossing black lines */}
-        <div className="flex h-16 shrink-0 items-center justify-start gap-3 px-3">
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#0f2942] bg-white/90 text-[#0f2942] shadow-[0_2px_0_#0f2942] transition-transform duration-150 hover:bg-white active:scale-95 cursor-pointer"
-          >
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          </button>
-          {!collapsed && (
-            <span className="sponge-title-on-yellow text-xl leading-none whitespace-nowrap">
-              MENU
-            </span>
-          )}
-        </div>
-
-        {/* Navigation Links — border-r separates S from main content C below the TopBar */}
-        <nav className="flex flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden border-r-2 border-[#0f2942] p-3">
-          {/* Account Item — First & Topmost with SpongeBob Face Avatar + Log Out Option */}
-          <div className="relative pb-2.5 border-b-2 border-[#0f2942]/20">
+        {/* Navigation Links — Covers Top of Sidebar with SpongeBob Account at Top */}
+        <nav className="flex flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden p-3">
+          {/* Account Item — Replaces Sandwich Button at Very Top */}
+          <div className="relative pb-2.5 border-b-2 border-[#451a03]/45">
             <button
               type="button"
               onClick={() => setAccountOpen((v) => !v)}
               title={collapsed ? `Account (${user.username})` : undefined}
               aria-expanded={accountOpen}
-              className={`group flex w-full items-center justify-start gap-2.5 rounded-xl px-2 py-2 text-left whitespace-nowrap transition-colors duration-150 active:scale-95 cursor-pointer ${
+              className={`group flex h-11 w-full items-center justify-start gap-2.5 rounded-xl px-2 py-2 text-left whitespace-nowrap cursor-pointer ${
                 accountOpen
-                  ? 'bg-[#0284c7] text-white border-2 border-[#0f2942] shadow-[0_3px_0_#0f2942]'
-                  : 'bg-white/90 text-[#0f2942] border-2 border-[#0f2942] shadow-[0_2px_0_#0f2942] hover:bg-white'
+                  ? 'sponge-btn-ocean text-white border-2 border-[#0f2942] shadow-[0_3px_0_#0f2942]'
+                  : 'bg-white/95 text-[#0f2942] border-2 border-[#0f2942] shadow-[0_2px_0_#0f2942] hover:bg-white'
               }`}
             >
               <SpongeBobAvatar className="h-7 w-7" />
@@ -199,7 +178,7 @@ export function Sidebar({
               <div
                 className={`${
                   collapsed
-                    ? 'fixed left-[78px] top-20 z-50 w-48 shadow-2xl'
+                    ? 'fixed left-[78px] top-3 z-50 w-48 shadow-2xl'
                     : 'mt-2 w-full'
                 } rounded-xl border-2 border-[#0f2942] bg-white p-2.5 text-[#0f2942] shadow-[0_4px_0_#0f2942]`}
               >
@@ -230,17 +209,17 @@ export function Sidebar({
                 onClick={() => onSelectTab(item.id)}
                 title={collapsed ? item.label : undefined}
                 aria-current={active ? 'page' : undefined}
-                className={`group flex w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left whitespace-nowrap transition-colors duration-150 active:scale-95 cursor-pointer ${
+                className={`group flex w-full items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'bg-[#0284c7] animate-nav-pop text-[#fde047] border-2 border-[#0f2942] shadow-[0_4px_0_#0f2942]'
-                    : 'text-[#0f2942] border-2 border-transparent hover:bg-white/60'
+                    ? 'sponge-btn-yellow animate-nav-pop text-[#0f2942] border-2 border-[#0f2942] shadow-[0_4px_0_#0f2942]'
+                    : 'text-[#fffbeb] border-2 border-transparent hover:bg-black/20 hover:border-[#fde047]/60'
                 }`}
               >
                 <Icon
                   className={`h-5 w-5 shrink-0 transition-transform duration-150 ${
                     active
-                      ? 'scale-110 stroke-[2.6] text-[#fde047]'
-                      : 'text-[#0f2942] group-hover:scale-110'
+                      ? 'scale-110 stroke-[2.6] text-[#0f2942]'
+                      : 'text-[#fde047] drop-shadow-[0_1.5px_0_#0f2942] group-hover:scale-110'
                   }`}
                   aria-hidden="true"
                 />
@@ -248,8 +227,8 @@ export function Sidebar({
                   <span
                     className={`truncate ${
                       active
-                        ? 'font-sponge text-[15px] tracking-wide text-[#fde047] drop-shadow-[0_1.5px_0_#0f2942]'
-                        : 'font-sans text-sm font-bold text-[#0f2942]'
+                        ? 'font-sponge text-[15px] tracking-wide text-[#0f2942]'
+                        : 'font-sans text-sm font-bold text-[#fffbeb] drop-shadow-[0_1.5px_0_#0f2942]'
                     }`}
                   >
                     {item.label}
@@ -261,7 +240,7 @@ export function Sidebar({
         </nav>
       </aside>
 
-      {/* Phone-only Android-like Dropdown Menu (matching solid yellow title bar background) */}
+      {/* Phone-only Dropdown Menu — Anchored to the Bottom */}
       {mobileOpen && (
         <div
           className="md:hidden fixed inset-0 z-50"
@@ -272,16 +251,17 @@ export function Sidebar({
           {/* Tap outside to dismiss */}
           <button
             type="button"
+            data-flat="true"
             aria-label="Close navigation dropdown"
             onClick={onCloseMobile}
-            className="fixed inset-0 bg-[#0f2942]/45 backdrop-blur-[2px] cursor-default"
+            className="fixed inset-0 bg-[#0891b2]/45 backdrop-blur-[2px] cursor-default"
           />
 
-          {/* Android-style Dropdown Panel anchored under TopBar */}
-          <div className="animate-drawer-in fixed top-15 right-3 left-3 max-h-[calc(100vh-5rem)] overflow-y-auto rounded-2xl border-2 border-[#0f2942] sponge-btn-yellow p-3 text-[#0f2942] shadow-[0_10px_28px_rgba(15,41,66,0.55)]">
+          {/* Bottom-Anchored Dropdown Sheet (SpongeBob Wood Texture) */}
+          <div className="animate-drawer-bottom-in fixed bottom-3 right-3 left-3 max-h-[calc(100vh-5rem)] overflow-y-auto rounded-2xl border-2 border-[#0f2942] spongebob-wood-bg p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[#fffbeb] shadow-[0_-8px_28px_rgba(15,41,66,0.45)]">
             <nav className="flex flex-col gap-1.5">
               {/* Account Topmost with SpongeBob Face */}
-              <div className="mb-1 rounded-xl border-2 border-[#0f2942] bg-white/90 p-2.5 space-y-2 shadow-[0_2px_0_#0f2942]">
+              <div className="mb-1 rounded-xl border-2 border-[#0f2942] bg-white/95 p-2.5 space-y-2 shadow-[0_2px_0_#0f2942]">
                 <button
                   type="button"
                   onClick={() => setAccountOpen((v) => !v)}
@@ -307,7 +287,7 @@ export function Sidebar({
                     type="button"
                     disabled={loggingOut}
                     onClick={() => void handleLogoutClick()}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0f2942] bg-[#fff1f2] px-3 py-2 text-xs font-bold text-[#be123c] hover:bg-[#ffe4e6] cursor-pointer"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0f2942] bg-[#fff1f2] px-3 py-2 text-xs font-bold text-[#be123c] shadow-[0_2px_0_#0f2942] hover:bg-[#ffe4e6] cursor-pointer"
                   >
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{loggingOut ? 'Logging out...' : 'Log out'}</span>
@@ -327,23 +307,25 @@ export function Sidebar({
                       onCloseMobile();
                     }}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left transition-colors duration-150 active:scale-95 cursor-pointer ${
+                    className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left cursor-pointer ${
                       active
-                        ? 'bg-[#0284c7] animate-nav-pop text-[#fde047] border-2 border-[#0f2942] shadow-[0_3px_0_#0f2942]'
-                        : 'text-[#0f2942] border-2 border-transparent hover:bg-white/60'
+                        ? 'sponge-btn-yellow animate-nav-pop text-[#0f2942] border-2 border-[#0f2942] shadow-[0_3px_0_#0f2942]'
+                        : 'text-[#fffbeb] border-2 border-transparent hover:bg-black/20 hover:border-[#fde047]/60'
                     }`}
                   >
                     <Icon
                       className={`h-5 w-5 shrink-0 ${
-                        active ? 'scale-110 stroke-[2.6] text-[#fde047]' : 'text-[#0f2942]'
+                        active
+                          ? 'scale-110 stroke-[2.6] text-[#0f2942]'
+                          : 'text-[#fde047] drop-shadow-[0_1.5px_0_#0f2942]'
                       }`}
                       aria-hidden="true"
                     />
                     <span
                       className={
                         active
-                          ? 'font-sponge text-base tracking-wide text-[#fde047] drop-shadow-[0_1.5px_0_#0f2942]'
-                          : 'font-sans text-sm font-bold text-[#0f2942]'
+                          ? 'font-sponge text-base tracking-wide text-[#0f2942]'
+                          : 'font-sans text-sm font-bold text-[#fffbeb] drop-shadow-[0_1.5px_0_#0f2942]'
                       }
                     >
                       {item.label}

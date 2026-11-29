@@ -64,7 +64,7 @@ export function FramesView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-[#0f2942] bg-[#0284c7] px-6 py-5 text-white shadow-[0_5px_0_#0f2942]">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-[#0f2942] bikini-banner-bg px-6 py-5 text-white shadow-[0_5px_0_#0f2942]">
         <div>
           <h1 className="sponge-title text-3xl sm:text-4xl">FRAME TEMPLATES</h1>
         </div>
@@ -110,9 +110,9 @@ export function FramesView({
           <button
             type="button"
             onClick={() => setSelectedTagFilter('ALL')}
-            className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer transition-colors ${
+            className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
               selectedTagFilter === 'ALL'
-                ? 'bg-[#0284c7] text-white border border-[#0f2942]'
+                ? 'sponge-btn-ocean text-white border border-[#0f2942]'
                 : 'bg-[#f0f9ff] text-[#0f2942] hover:bg-[#e0f2fe]'
             }`}
           >
@@ -123,7 +123,7 @@ export function FramesView({
               key={t}
               type="button"
               onClick={() => setSelectedTagFilter(t)}
-              className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer transition-colors ${
+              className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
                 selectedTagFilter === t
                   ? 'sponge-btn-yellow text-[#0f2942] border border-[#0f2942]'
                   : 'bg-[#f0f9ff] text-[#0f2942] hover:bg-[#e0f2fe]'
@@ -136,9 +136,9 @@ export function FramesView({
             <button
               type="button"
               onClick={() => setSelectedTagFilter('UNTAGGED')}
-              className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer transition-colors ${
+              className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
                 selectedTagFilter === 'UNTAGGED'
-                  ? 'bg-[#0284c7] text-white border border-[#0f2942]'
+                  ? 'sponge-btn-ocean text-white border border-[#0f2942]'
                   : 'bg-[#f0f9ff] text-[#0f2942] hover:bg-[#e0f2fe]'
               }`}
             >
@@ -202,7 +202,7 @@ export function FramesView({
                         <button
                           type="button"
                           onClick={() => void saveEdit(f.id)}
-                          className="rounded-lg bg-[#0284c7] px-3 py-1 text-xs font-bold text-white cursor-pointer"
+                          className="rounded-lg border border-[#0f2942] sponge-btn-ocean px-3 py-1 text-xs font-bold text-white cursor-pointer"
                         >
                           Save
                         </button>
@@ -232,10 +232,10 @@ export function FramesView({
                     <button
                       type="button"
                       onClick={() => onSelectFrame(f)}
-                      className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[#0f2942] px-3 py-2 text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                      className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[#0f2942] px-3 py-2 text-xs font-bold shadow-[0_3px_0_#0f2942] whitespace-nowrap cursor-pointer ${
                         isActive
                           ? 'sponge-btn-yellow text-[#0f2942]'
-                          : 'bg-[#0284c7] text-white hover:bg-[#0369a1]'
+                          : 'sponge-btn-ocean text-white'
                       }`}
                     >
                       {isActive && <Check className="h-3.5 w-3.5" aria-hidden="true" />}

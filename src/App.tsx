@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertCircle, Check, Loader2, X } from 'lucide-react';
 import { BikiniBottomBackdrop } from './components/BikiniBottomBackdrop';
 import { FramesView } from './components/FramesView';
@@ -37,6 +38,7 @@ import type {
 
 const PREFS_KEY = 'midsnap_studio_frame_prefs_v1';
 const PRINT_KEY = 'midsnap_print_settings_v1';
+const OFFLINE_MODE_KEY = 'midsnap_offline_mode_v1';
 
 const DEFAULT_FRAME_PREFS: StudioFramePrefs = {
   mode: 'last_used',
@@ -102,6 +104,22 @@ function loadPrintSettings(): PrintSettings {
   }
 }
 
+function loadOfflineMode(): boolean {
+  try {
+    return localStorage.getItem(OFFLINE_MODE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function saveOfflineMode(offline: boolean) {
+  try {
+    localStorage.setItem(OFFLINE_MODE_KEY, offline ? '1' : '0');
+  } catch {
+    // ignore storage errors
+  }
+}
+
 const EMPTY_CACHE: CacheStats = {
   frames: {
     total: 0,
@@ -155,6 +173,33 @@ export function App() {
     max: 9.5 * 1024 * 1024,
   });
 
+  // Online / Offline mode
+  const [browserOnline, setBrowserOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [offlineMode, setOfflineMode] = useState<boolean>(loadOfflineMode);
+  const isOnline = browserOnline && !offlineMode;
+
+  useEffect(() => {
+    const onOnline = () => setBrowserOnline(true);
+    const onOffline = () => setBrowserOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMobileMenuOpen(false);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   // Studio & Settings Preferences
   const [framePrefs, setFramePrefs] = useState<StudioFramePrefs>(loadFramePrefs);
   const [printSettings] = useState<PrintSettings>(loadPrintSettings);
@@ -162,7 +207,6 @@ export function App() {
   const [slots, setSlots] = useState<StudioSlot[]>([]);
   const [filterPreset, setFilterPreset] = useState<FilterPreset>('none');
   const [caption, setCaption] = useState('');
-  const [stripTitle, setStripTitle] = useState('');
   const [stripCode, setStripCode] = useState(() => generateStripCode());
   const [editingUid, setEditingUid] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -179,22 +223,70 @@ export function App() {
     resolve: (ok: boolean) => void;
   } | null>(null);
 
-  // Toast
-  const [toast, setToast] = useState<{ msg: string; tone: 'ok' | 'bad' | 'work' } | null>(null);
+  // SpongeBob Bubbly Toast with Enter & Exit Transitions
+  const [toast, setToast] = useState<{
+    id: number;
+    msg: string;
+    tone: 'ok' | 'bad' | 'work';
+  } | null>(null);
+  const [toastClosing, setToastClosing] = useState(false);
+  const toastSeqRef = useRef(0);
+  const toastAutoTimerRef = useRef<number | null>(null);
+  const toastExitTimerRef = useRef<number | null>(null);
 
-  const showToast = useCallback((msg: string, tone: 'ok' | 'bad' | 'work' = 'ok') => {
-    if (!msg) {
-      setToast(null);
-      return;
+  const clearToastTimers = useCallback(() => {
+    if (toastAutoTimerRef.current !== null) {
+      window.clearTimeout(toastAutoTimerRef.current);
+      toastAutoTimerRef.current = null;
     }
-    setToast({ msg, tone });
+    if (toastExitTimerRef.current !== null) {
+      window.clearTimeout(toastExitTimerRef.current);
+      toastExitTimerRef.current = null;
+    }
   }, []);
 
+  const dismissToast = useCallback(() => {
+    clearToastTimers();
+    setToast((curr) => {
+      if (!curr) return null;
+      setToastClosing(true);
+      toastExitTimerRef.current = window.setTimeout(() => {
+        setToast(null);
+        setToastClosing(false);
+        toastExitTimerRef.current = null;
+      }, 280);
+      return curr;
+    });
+  }, [clearToastTimers]);
+
+  const showToast = useCallback(
+    (msg: string, tone: 'ok' | 'bad' | 'work' = 'ok') => {
+      if (!msg) {
+        dismissToast();
+        return;
+      }
+      clearToastTimers();
+      setToastClosing(false);
+      toastSeqRef.current += 1;
+      const nextId = toastSeqRef.current;
+      setToast({ id: nextId, msg, tone });
+      if (tone !== 'work') {
+        toastAutoTimerRef.current = window.setTimeout(() => {
+          setToastClosing(true);
+          toastExitTimerRef.current = window.setTimeout(() => {
+            setToast((curr) => (curr?.id === nextId ? null : curr));
+            setToastClosing(false);
+            toastExitTimerRef.current = null;
+          }, 280);
+        }, tone === 'bad' ? 6000 : 4000);
+      }
+    },
+    [clearToastTimers, dismissToast]
+  );
+
   useEffect(() => {
-    if (!toast || toast.tone === 'work') return;
-    const id = setTimeout(() => setToast(null), toast.tone === 'bad' ? 6000 : 4000);
-    return () => clearTimeout(id);
-  }, [toast]);
+    return () => clearToastTimers();
+  }, [clearToastTimers]);
 
   function askConfirm(title: string, message: string): Promise<boolean> {
     return new Promise((resolve) => {
@@ -447,20 +539,6 @@ export function App() {
     }
   }
 
-  async function handleUploadMultiplePhotos(fileList: FileList | File[]) {
-    const valid = Array.from(fileList).filter(
-      (f) => /^image\/(png|jpeg)$/.test(f.type) || /\.(png|jpe?g)$/i.test(f.name)
-    );
-    if (!valid.length || !slots.length) return;
-    const order = slots
-      .map((_, i) => i)
-      .sort((a, b) => Number(Boolean(slots[a].img)) - Number(Boolean(slots[b].img)) || a - b);
-    const count = Math.min(valid.length, order.length);
-    for (let k = 0; k < count; k++) {
-      await setSlotBlob(order[k], valid[k], null);
-    }
-  }
-
   function handleClearSlot(slotIdx: number) {
     setSlots((prev) =>
       prev.map((s, i) => {
@@ -527,7 +605,7 @@ export function App() {
         JSON.stringify({
           frameId: activeFrame.frameId,
           frameName: activeFrame.name,
-          title: stripTitle.trim() || `${activeFrame.name} Strip`,
+          title: stripCode,
           code: stripCode,
           filterPreset,
           caption,
@@ -565,7 +643,6 @@ export function App() {
       updateFramePrefs((prev) => ({ ...prev, lastUsedFrameId: usedFrameId }));
 
       setEditingUid(null);
-      setStripTitle('');
       setCaption('');
       setFilterPreset('none');
       setStripCode(generateStripCode());
@@ -643,11 +720,10 @@ export function App() {
       setActiveFrame(parsed);
       setFilterPreset(strip.filterPreset);
       setCaption(strip.caption);
-      setStripTitle(strip.title);
       setStripCode(strip.code);
       setEditingUid(strip.id);
       setTab('studio');
-      showToast(`Loaded "${strip.title}" for editing.`, 'ok');
+      showToast(`Loaded ${strip.code} for editing.`, 'ok');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Could not reopen strip.', 'bad');
     }
@@ -655,7 +731,6 @@ export function App() {
 
   function handleCancelEdit() {
     setEditingUid(null);
-    setStripTitle('');
     setCaption('');
     setFilterPreset('none');
     setStripCode(generateStripCode());
@@ -688,28 +763,10 @@ export function App() {
     }
   }
 
-  async function handleRenameStrip(uid: string, title: string) {
-    try {
-      const res = await api<{ strip: StripItem; log: LogItem | null }>(
-        'PATCH',
-        `/api/midsnapped/${uid}`,
-        { title }
-      );
-      setStrips((prev) => prev.map((s) => (s.id === uid ? res.strip : s)));
-      if (activeStripModal?.id === uid) setActiveStripModal(res.strip);
-      if (res.log) setLog((prev) => prev.map((l) => (l.id === res.log!.id ? res.log! : l)));
-      showToast('Strip renamed.', 'ok');
-    } catch (err) {
-      if (!handleAuthError(err)) {
-        showToast(err instanceof Error ? err.message : 'Rename failed.', 'bad');
-      }
-    }
-  }
-
   async function handleDeleteStrip(strip: StripItem) {
     const ok = await askConfirm(
       'Delete strip',
-      `Remove "${strip.title}" (${strip.code}) from Strips? Any unreferenced photos or frames can then be cleared in Settings.`
+      `Remove ${strip.code} from Strips? Any unreferenced photos or frames can then be cleared in Settings.`
     );
     if (!ok) return;
     try {
@@ -770,6 +827,24 @@ export function App() {
       prev && prev.id === uid ? { ...prev, link: null, linkExp: null } : prev
     );
     showToast('Online share link deleted.', 'ok');
+  }
+
+  async function handleSendEmail(
+    uid: string,
+    to: string,
+    message: string,
+    imageBlob: Blob,
+    ext: 'png' | 'jpg'
+  ) {
+    const fd = new FormData();
+    fd.append('to', to);
+    fd.append('message', message);
+    fd.append('image', imageBlob, `midsnap-${uid}.${ext}`);
+    await api<{ ok: boolean; sentTo: string }>(
+      'POST',
+      `/api/midsnapped/${uid}/email`,
+      fd
+    );
   }
 
   // Photo Log CRUD
@@ -836,11 +911,24 @@ export function App() {
     showToast('Default frame setting saved.', 'ok');
   }
 
+  function handleToggleOfflineMode(offline: boolean) {
+    setOfflineMode(offline);
+    saveOfflineMode(offline);
+    showToast(
+      offline
+        ? 'Switched to Offline Mode — QR share and email disabled.'
+        : browserOnline
+        ? 'Switched to Online Mode — QR share and email enabled.'
+        : 'Saved Online preference (waiting for internet connection).',
+      'ok'
+    );
+  }
+
   if (!authChecked) {
     return (
       <div className="relative flex min-h-screen items-center justify-center p-6">
         <BikiniBottomBackdrop />
-        <div className="rounded-2xl border-2 border-[#0f2942] bg-[#0284c7] px-8 py-6 shadow-[0_6px_0_#0f2942]">
+        <div className="relative z-10 rounded-2xl border-2 border-[#0f2942] bikini-banner-bg px-8 py-6 shadow-[0_6px_0_#0f2942]">
           <span className="sponge-title text-2xl">CHECKING SESSION...</span>
         </div>
       </div>
@@ -862,29 +950,29 @@ export function App() {
       {/* Bikini Bottom Scenery + #MIDSA1om Theme + Idle Bubbles & Flowers */}
       <BikiniBottomBackdrop />
 
-      {/* X: Left Navigation Sidebar (Desktop sticky full height; Mobile sandwich drawer) */}
+      {/* X: Left Navigation Sidebar (Desktop sticky full height; Mobile bottom dropdown) */}
       <Sidebar
         activeTab={tab}
         collapsed={sidebarCollapsed}
         mobileOpen={mobileMenuOpen}
         user={authUser}
         onSelectTab={setTab}
-        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         onCloseMobile={() => setMobileMenuOpen(false)}
         onLogout={handleLogout}
       />
 
       {/* Right Column: Y (Yellow Title Bar) over Z (Dynamic Context) */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <TopBar
           mobileMenuOpen={mobileMenuOpen}
+          sidebarCollapsed={sidebarCollapsed}
           onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
-          onGoStudio={() => setTab('studio')}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         />
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 sm:px-6 py-6">
           {loading ? (
-            <div className="rounded-2xl border-2 border-[#0f2942] bg-[#0284c7] p-12 text-center shadow-[0_5px_0_#0f2942]">
+            <div className="rounded-2xl border-2 border-[#0f2942] bikini-banner-bg p-12 text-center shadow-[0_5px_0_#0f2942]">
               <span className="sponge-title text-2xl">LOADING BIKINI BOTTOM STUDIO...</span>
             </div>
           ) : (
@@ -907,7 +995,6 @@ export function App() {
                   onGoFramesPage={() => setTab('frames')}
                   onSetSlotFile={handleSetSlotFile}
                   onReusePhotoInSlot={handleReusePhotoInSlot}
-                  onUploadMultiplePhotos={handleUploadMultiplePhotos}
                   onClearSlot={handleClearSlot}
                   onClearAllSlots={handleClearAllSlots}
                   onSwapSlots={handleSwapSlots}
@@ -935,6 +1022,7 @@ export function App() {
               {tab === 'strips' && (
                 <GalleryView
                   strips={strips}
+                  isOnline={isOnline}
                   onOpenStrip={setActiveStripModal}
                   onEditStrip={handleEditStrip}
                   onDuplicateStrip={handleDuplicateStrip}
@@ -958,6 +1046,10 @@ export function App() {
                   frames={frames}
                   framePrefs={framePrefs}
                   printSettings={printSettings}
+                  isOnline={isOnline}
+                  browserOnline={browserOnline}
+                  offlineMode={offlineMode}
+                  onToggleOfflineMode={handleToggleOfflineMode}
                   onChangeFramePrefs={handleChangeFramePrefs}
                   onClearCache={handleClearCache}
                 />
@@ -982,21 +1074,22 @@ export function App() {
         strip={activeStripModal}
         shareConfig={shareConfig}
         printSettings={printSettings}
+        isOnline={isOnline}
         onClose={() => setActiveStripModal(null)}
         onEdit={handleEditStrip}
         onDuplicate={handleDuplicateStrip}
-        onRename={handleRenameStrip}
         onDelete={handleDeleteStrip}
         onLogEvent={handleLogEvent}
         onCreateShare={handleCreateShare}
         onDeleteShare={handleDeleteShare}
+        onSendEmail={handleSendEmail}
         onToast={showToast}
       />
 
       {/* Confirm Dialog */}
       {confirmDlg && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f2942]/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0891b2]/55 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
         >
@@ -1013,7 +1106,7 @@ export function App() {
                     confirmDlg.resolve(false);
                     setConfirmDlg(null);
                   }}
-                  className="rounded-xl border-2 border-[#bae6fd] bg-white px-4 py-2 text-xs font-bold text-[#0f2942] hover:bg-[#f0f9ff] cursor-pointer"
+                  className="rounded-xl border-2 border-[#0f2942] bg-white px-4 py-2 text-xs font-bold text-[#0f2942] shadow-[0_2px_0_#0f2942] hover:bg-[#f0f9ff] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1023,7 +1116,7 @@ export function App() {
                     confirmDlg.resolve(true);
                     setConfirmDlg(null);
                   }}
-                  className="rounded-xl border-2 border-[#0f2942] bg-[#0284c7] px-4 py-2 text-xs font-bold text-white hover:bg-[#0369a1] cursor-pointer"
+                  className="rounded-xl border-2 border-[#0f2942] sponge-btn-ocean px-4 py-2 text-xs font-bold text-white shadow-[0_2px_0_#0f2942] cursor-pointer"
                 >
                   Confirm
                 </button>
@@ -1033,23 +1126,44 @@ export function App() {
         </div>
       )}
 
-      {/* Preserved Toast Notification — Centered at the Bottom */}
+      {/* SpongeBob-Themed Bubbly Toast Notification — Enter & Exit Bubble Transitions */}
       {toast && (
         <div
+          key={toast.id}
           role={toast.tone === 'bad' ? 'alert' : 'status'}
-          className={`animate-toast-in fixed bottom-24 md:bottom-6 left-1/2 z-[70] flex max-w-[92vw] sm:max-w-md items-center gap-3 rounded-full border-2 border-[#0f2942] px-4 py-2.5 text-xs font-bold shadow-[0_6px_20px_rgba(15,41,66,0.4)] ${
+          className={`${
+            toastClosing ? 'animate-toast-bubble-out' : 'animate-toast-bubble-in'
+          } fixed bottom-24 md:bottom-6 left-1/2 z-[70] flex max-w-[92vw] sm:max-w-md items-center gap-3 rounded-2xl border-2 border-[#0f2942] px-4 py-2.5 text-xs font-extrabold shadow-[0_5px_0_#0f2942,0_12px_24px_rgba(15,41,66,0.3)] ${
             toast.tone === 'bad'
-              ? 'bg-gradient-to-r from-[#e11d48] to-[#9f1239] text-white'
+              ? 'bg-gradient-to-r from-[#fb7185] to-[#e11d48] text-white'
               : toast.tone === 'work'
-              ? 'bg-gradient-to-r from-[#0891b2] to-[#1d4ed8] text-white'
-              : 'bg-gradient-to-r from-[#0369a1] to-[#312e81] text-white'
+              ? 'bikini-banner-bg text-white'
+              : 'sponge-btn-yellow text-[#0f2942]'
           }`}
         >
+          {/* Floating Cartoon Bubbles */}
           <span
-            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#0f2942] ${
+            aria-hidden="true"
+            className="animate-toast-bubble-float pointer-events-none absolute -top-2.5 -left-2 h-4 w-4 rounded-full border-2 border-[#0f2942] bg-[#bae6fd]/90 shadow-[inset_-1px_-1px_0_rgba(255,255,255,0.85)]"
+          />
+          <span
+            aria-hidden="true"
+            className="animate-toast-bubble-float pointer-events-none absolute -top-3.5 right-6 h-3 w-3 rounded-full border border-[#0f2942] bg-[#e0f2fe]/95"
+            style={{ animationDelay: '0.45s' }}
+          />
+          <span
+            aria-hidden="true"
+            className="animate-toast-bubble-float pointer-events-none absolute -bottom-2 right-12 h-2.5 w-2.5 rounded-full border border-[#0f2942] bg-[#bae6fd]/90"
+            style={{ animationDelay: '0.9s' }}
+          />
+
+          <span
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#0f2942] shadow-[0_1.5px_0_#0f2942] ${
               toast.tone === 'bad'
                 ? 'bg-[#ffe4e6] text-[#be123c]'
-                : 'sponge-btn-yellow text-[#0f2942]'
+                : toast.tone === 'work'
+                ? 'sponge-btn-yellow text-[#0f2942]'
+                : 'sponge-btn-ocean text-white'
             }`}
             aria-hidden="true"
           >
@@ -1058,23 +1172,34 @@ export function App() {
             ) : toast.tone === 'work' ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Check className="h-3.5 w-3.5 stroke-[2.75]" />
+              <Check className="h-3.5 w-3.5 stroke-[3]" />
             )}
           </span>
-          <span className="truncate sm:whitespace-normal">{toast.msg}</span>
+          <span
+            className={`truncate sm:whitespace-normal font-display tracking-wide ${
+              toast.tone === 'ok' ? 'text-[#0f2942]' : 'text-white drop-shadow-[0_1px_0_#0f2942]'
+            }`}
+          >
+            {toast.msg}
+          </span>
           <button
             type="button"
-            onClick={() => setToast(null)}
+            data-flat="true"
+            onClick={dismissToast}
             aria-label="Dismiss notification"
-            className="ml-1 rounded-full p-1 text-white/80 hover:bg-white/15 hover:text-white cursor-pointer"
+            className={`ml-1 rounded-full border border-transparent p-1 transition-colors cursor-pointer ${
+              toast.tone === 'ok'
+                ? 'text-[#0f2942]/75 hover:border-[#0f2942] hover:bg-white/45 hover:text-[#0f2942]'
+                : 'text-white/85 hover:border-white/40 hover:bg-white/15 hover:text-white'
+            }`}
           >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
 
-      {/* 4x6 Print Root */}
-      <div id="print-root" />
+      {/* 4x6 Print Root — Portaled directly under document.body so @media print does not hide it */}
+      {typeof document !== 'undefined' && createPortal(<div id="print-root" />, document.body)}
     </div>
   );
 }

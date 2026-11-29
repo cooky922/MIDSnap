@@ -42,7 +42,7 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
     <div className="relative flex min-h-screen items-center justify-center px-4 py-10">
       <BikiniBottomBackdrop />
 
-      <div className="relative w-full max-w-md pt-4">
+      <div className="relative z-10 w-full max-w-md pt-4">
         {/* MIDSnap Title + Bikini Bottom Decorations on top of the Sign-In Card */}
         <div className="relative mb-5 flex flex-col items-center justify-center select-none">
           {/* Left Floating Pink Jellyfish */}
@@ -171,7 +171,7 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#0f2942] sponge-btn-yellow px-5 py-3 font-sponge text-xl text-[#0f2942] shadow-[0_4px_0_#0f2942] transition-all active:translate-y-0.5 disabled:opacity-50 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#0f2942] sponge-btn-yellow px-5 py-3 font-sponge text-xl text-[#0f2942] shadow-[0_4px_0_#0f2942] disabled:opacity-50 disabled:shadow-none cursor-pointer"
             >
               <LogIn className="h-5 w-5" aria-hidden="true" />
               <span>{submitting ? 'Signing in...' : 'Sign In'}</span>

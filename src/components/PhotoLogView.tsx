@@ -26,7 +26,6 @@ export function PhotoLogView({ log, onDeleteEntry, onClearLog }: PhotoLogViewPro
     return log.filter(
       (r) =>
         r.code.toLowerCase().includes(q) ||
-        r.title.toLowerCase().includes(q) ||
         r.frameName.toLowerCase().includes(q) ||
         r.frameTag.toLowerCase().includes(q)
     );
@@ -34,11 +33,10 @@ export function PhotoLogView({ log, onDeleteEntry, onClearLog }: PhotoLogViewPro
 
   function exportCsv() {
     const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-    const header = 'strip_id,title,date_time,frame,tag,photos,downloads,prints';
+    const header = 'strip_id,date_time,frame,tag,photos,downloads,prints';
     const rows = log.map((r) =>
       [
         esc(r.code),
-        esc(r.title),
         esc(new Date(r.ts).toLocaleString()),
         esc(r.frameName),
         esc(r.frameTag),
@@ -62,7 +60,7 @@ export function PhotoLogView({ log, onDeleteEntry, onClearLog }: PhotoLogViewPro
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-[#0f2942] bg-[#0284c7] px-6 py-5 text-white shadow-[0_5px_0_#0f2942]">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-[#0f2942] bikini-banner-bg px-6 py-5 text-white shadow-[0_5px_0_#0f2942]">
         <div>
           <h1 className="sponge-title text-3xl sm:text-4xl">PHOTO LOG</h1>
           <p className="mt-1 text-sm font-semibold text-[#e0f2fe]">
@@ -97,7 +95,7 @@ export function PhotoLogView({ log, onDeleteEntry, onClearLog }: PhotoLogViewPro
             type="button"
             disabled={log.length === 0}
             onClick={() => void onClearLog()}
-            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0f2942] bg-[#fff1f2] px-4 py-2 text-xs font-bold text-[#be123c] hover:bg-[#ffe4e6] disabled:opacity-45 whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0f2942] bg-[#fff1f2] px-4 py-2 text-xs font-bold text-[#be123c] shadow-[0_3px_0_#0f2942] hover:bg-[#ffe4e6] disabled:opacity-45 disabled:shadow-none whitespace-nowrap cursor-pointer"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             <span>Clear Log</span>
@@ -159,7 +157,7 @@ export function PhotoLogView({ log, onDeleteEntry, onClearLog }: PhotoLogViewPro
       ) : (
         <div className="overflow-hidden rounded-2xl border-2 border-[#0f2942] bg-white shadow-[0_5px_0_#0f2942]">
           {/* Desktop Ledger Header */}
-          <div className="hidden md:grid md:grid-cols-[56px_76px_minmax(0,1.4fr)_minmax(0,1fr)_180px_140px_90px] items-center gap-4 border-b-2 border-[#0f2942] bg-[#0369a1] px-5 py-3 text-xs font-bold text-[#fef08a]">
+          <div className="hidden md:grid md:grid-cols-[56px_76px_minmax(0,1.4fr)_minmax(0,1fr)_180px_140px_90px] items-center gap-4 border-b-2 border-[#0f2942] bikini-banner-bg px-5 py-3 text-xs font-bold text-[#fef08a]">
             <span>#</span>
             <span>Preview</span>
             <span>Strip</span>
@@ -184,19 +182,17 @@ export function PhotoLogView({ log, onDeleteEntry, onClearLog }: PhotoLogViewPro
                 <div className="row-span-2 md:row-span-1 flex justify-center">
                   <img
                     src={entry.thumbUrl}
-                    alt={entry.title}
+                    alt={`Strip ${entry.code}`}
                     className="h-20 w-14 rounded-lg border-2 border-[#0f2942] object-cover shadow-sm transition-transform hover:scale-105 bg-[#e0f2fe]"
                   />
                 </div>
 
                 {/* Strip Info */}
                 <div className="min-w-0">
-                  <div className="font-display text-base font-bold text-[#0f2942] truncate">
-                    {entry.title}
+                  <div className="font-mono-num font-display text-base font-bold text-[#0f2942] truncate">
+                    {entry.code}
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#335573]">
-                    <span className="font-mono-num font-bold text-[#0284c7]">{entry.code}</span>
-                    <span aria-hidden="true">·</span>
                     <span className="font-mono-num">{entry.photoCount} photos</span>
                   </div>
                 </div>

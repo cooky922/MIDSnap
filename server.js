@@ -7,6 +7,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import dotenv from 'dotenv';
 import express from 'express';
 import multer from 'multer';
+import nodemailer from 'nodemailer';
 
 dotenv.config();
 
@@ -293,7 +294,7 @@ function stripDto(s) {
     id: s.uid,
     dbId: s.id,
     code: s.code,
-    title: s.title,
+    title: s.code,
     frameId: s.frameId,
     frameName: frame ? frame.name : 'Unknown frame',
     frameTag: frame ? frame.tag || '' : '',
@@ -319,7 +320,7 @@ function logDto(r) {
     id: r.id,
     stripUid: r.stripUid,
     code: r.stripCode,
-    title: r.stripTitle,
+    title: r.stripCode,
     ts: r.shotAt,
     frameName: r.frameName,
     frameTag: r.frameTag || '',
@@ -414,9 +415,152 @@ function upsertFrameBuffer(buf, name, tag = '') {
 // ---------------------------------------------------------------------------
 // Cloudinary
 // ---------------------------------------------------------------------------
+const ENV_FILE = path.join(__dirname, '.env');
+let lastEnvMtimeMs = -1;
+
+function cleanEnv(name) {
+  let v = String(process.env[name] || '').trim();
+  if (
+    v.length >= 2 &&
+    ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'")))
+  ) {
+    v = v.slice(1, -1).trim();
+  }
+  return v;
+}
+
+function refreshEnvFromDotEnv() {
+  try {
+    if (!fs.existsSync(ENV_FILE)) return;
+    const stat = fs.statSync(ENV_FILE);
+    if (stat.mtimeMs === lastEnvMtimeMs) return;
+    lastEnvMtimeMs = stat.mtimeMs;
+    const parsed = dotenv.parse(fs.readFileSync(ENV_FILE, 'utf8'));
+    for (const [key, rawVal] of Object.entries(parsed)) {
+      const val = String(rawVal ?? '').trim();
+      if (val !== '') {
+        process.env[key] = val;
+      }
+    }
+    const cloudName = cleanEnv('CLOUDINARY_CLOUD_NAME');
+    const apiKey = cleanEnv('CLOUDINARY_API_KEY');
+    const apiSecret = cleanEnv('CLOUDINARY_API_SECRET');
+    if (cloudName && apiKey && apiSecret) {
+      cloudinary.config({
+        cloud_name: cloudName,
+        api_key: apiKey,
+        api_secret: apiSecret,
+        secure: true,
+      });
+    }
+  } catch (err) {
+    console.warn('Could not refresh .env:', err?.message || err);
+  }
+}
+
 function cloudReady() {
+  refreshEnvFromDotEnv();
   const c = cloudinary.config();
   return Boolean(c.cloud_name && c.api_key && c.api_secret);
+}
+
+function resolveSmtpConfig() {
+  refreshEnvFromDotEnv();
+  const url = cleanEnv('SMTP_URL');
+  const host = cleanEnv('SMTP_HOST');
+  const port = Number.parseInt(cleanEnv('SMTP_PORT') || '587', 10) || 587;
+  const user = cleanEnv('SMTP_USER');
+  let pass = cleanEnv('SMTP_PASS');
+
+  // Gmail App Passwords are often pasted with 4-char spaces ("abcd efgh ijkl mnop")
+  if (host.toLowerCase().includes('gmail') && pass.replace(/\s+/g, '').length === 16) {
+    pass = pass.replace(/\s+/g, '');
+  }
+
+  const secureEnv = cleanEnv('SMTP_SECURE').toLowerCase();
+  const explicitSecure = ['true', '1', 'yes', 'on'].includes(secureEnv);
+  // Port 465 uses implicit TLS; port 587 uses STARTTLS (secure=false) to avoid SSL wrong-version errors
+  const secure = port === 465 ? true : port === 587 ? false : explicitSecure;
+  const requireTLS = port === 587 ? true : undefined;
+  const from = cleanEnv('SMTP_FROM') || user || 'MIDSnap <noreply@localhost>';
+
+  return { url, host, port, user, pass, secure, requireTLS, from };
+}
+
+function smtpReady() {
+  const cfg = resolveSmtpConfig();
+  if (cfg.url) return true;
+  return Boolean(cfg.host && cfg.user && cfg.pass);
+}
+
+function createMailer() {
+  const cfg = resolveSmtpConfig();
+  if (cfg.url) {
+    return {
+      cfg,
+      transporter: nodemailer.createTransport(cfg.url, {
+        connectionTimeout: 12000,
+        greetingTimeout: 10000,
+        socketTimeout: 20000,
+      }),
+    };
+  }
+  return {
+    cfg,
+    transporter: nodemailer.createTransport({
+      host: cfg.host,
+      port: cfg.port,
+      secure: cfg.secure,
+      ...(cfg.requireTLS ? { requireTLS: true } : {}),
+      auth: {
+        user: cfg.user,
+        pass: cfg.pass,
+      },
+      connectionTimeout: 12000,
+      greetingTimeout: 10000,
+      socketTimeout: 20000,
+    }),
+  };
+}
+
+function formatSmtpError(err, cfg) {
+  const code = String(err?.code || '').toUpperCase();
+  const respCode = Number(err?.responseCode || 0);
+  let detail = String(err?.response || err?.message || 'Unknown SMTP error')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (cfg?.pass) {
+    detail = detail.split(cfg.pass).join('[REDACTED]');
+  }
+  if (detail.length > 260) {
+    detail = `${detail.slice(0, 257)}...`;
+  }
+
+  const target = cfg?.url ? 'SMTP_URL server' : `${cfg?.host || 'SMTP'}:${cfg?.port || 587}`;
+
+  if (code === 'EAUTH' || respCode === 535 || respCode === 534) {
+    return `SMTP authentication failed (${respCode || 'EAUTH'}): ${detail}. For Gmail, verify 2-Step Verification is on and SMTP_PASS is a 16-character App Password.`;
+  }
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
+    return `SMTP host not found (${target}): ${detail}. Check SMTP_HOST and your internet connection.`;
+  }
+  if (
+    code === 'ECONNREFUSED' ||
+    code === 'ETIMEDOUT' ||
+    code === 'ECONNECTION' ||
+    code === 'ESOCKET' ||
+    code === 'ECONNRESET'
+  ) {
+    return `Could not connect to ${target} (${code}): ${detail}. Verify SMTP_HOST, SMTP_PORT, and firewall settings.`;
+  }
+  if (/wrong version number|ssl|tls|cert|handshake/i.test(detail)) {
+    return `SMTP TLS/SSL error on ${target}: ${detail}. Use SMTP_PORT=587 with SMTP_SECURE=false, or SMTP_PORT=465 with SMTP_SECURE=true.`;
+  }
+  if (code === 'EENVELOPE' || respCode === 550 || respCode === 553 || respCode === 554) {
+    return `SMTP rejected sender or recipient (${respCode || code}): ${detail}. Check SMTP_FROM and the recipient email.`;
+  }
+  return `Email delivery failed${code ? ` (${code})` : ''}: ${detail}`;
 }
 
 async function cloudDelete(publicIds) {
@@ -589,6 +733,7 @@ app.get('/api/bootstrap', async (req, res, next) => {
       cache: cacheStats(),
       share: {
         ready: cloudReady(),
+        emailReady: smtpReady(),
         hours: SHARE_TTL_HOURS,
         max: SHARE_MAX_BYTES,
       },
@@ -788,9 +933,7 @@ function resolveStripPayload(req, existingStrip = null) {
 
   const filterPreset = ALLOWED_FILTERS.has(meta.filterPreset) ? meta.filterPreset : 'none';
   const caption = String(meta.caption || '').trim().slice(0, 120);
-  const title =
-    String(meta.title || '').trim().slice(0, 255) ||
-    (existingStrip ? existingStrip.title : `${frame.name} Strip`);
+  const title = existingStrip ? existingStrip.code : String(meta.code || '').trim() || `${frame.name} Strip`;
 
   return { frame, thumbBuf: thumbFile.buffer, resolvedSlots, filterPreset, caption, title, codeWanted: meta.code, filledCount };
 }
@@ -825,7 +968,7 @@ app.post('/api/snaps', upload.any(), (req, res, next) => {
       id: stripId,
       uid,
       code,
-      title,
+      title: code,
       frameId: frame.id,
       filterPreset,
       caption,
@@ -855,7 +998,7 @@ app.post('/api/snaps', upload.any(), (req, res, next) => {
       id: db.seq.log++,
       stripUid: uid,
       stripCode: code,
-      stripTitle: title,
+      stripTitle: code,
       shotAt: now,
       frameName: frame.name,
       frameTag: frame.tag || '',
@@ -963,7 +1106,7 @@ app.post('/api/midsnapped/:uid/duplicate', (req, res, next) => {
       id: stripId,
       uid,
       code,
-      title: `${src.title} (Copy)`.slice(0, 255),
+      title: code,
       downloadCount: 0,
       printCount: 0,
       lastDownloadedAt: null,
@@ -1141,6 +1284,70 @@ app.delete('/api/midsnapped/:uid/share', async (req, res, next) => {
       saveDb();
     }
     res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---- Send Photostrip via Email (Online Mode)
+const EMAIL_RE = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]{2,}$/;
+app.post('/api/midsnapped/:uid/email', upload.single('image'), async (req, res, next) => {
+  try {
+    if (!smtpReady()) {
+      throw new HttpError(
+        503,
+        'Email delivery is not configured yet. Add SMTP_HOST, SMTP_USER, and SMTP_PASS (or SMTP_URL) in .env.'
+      );
+    }
+    const strip = db.strips.find((x) => x.uid === req.params.uid);
+    if (!strip) throw new HttpError(404, 'Strip not found.');
+
+    const to = String(req.body?.to || '').trim();
+    if (!to || to.length > 254 || /[\r\n,;]/.test(to) || !EMAIL_RE.test(to)) {
+      throw new HttpError(400, 'Please enter a valid recipient email address.');
+    }
+
+    const data = req.file ? req.file.buffer : Buffer.alloc(0);
+    const mime = sniff(data);
+    if (!mime) {
+      throw new HttpError(400, 'Photostrip attachment must be a PNG or JPG image.');
+    }
+    if (data.length > 15 * 1024 * 1024) {
+      throw new HttpError(413, 'Photostrip attachment exceeds 15 MB limit.');
+    }
+
+    const ext = mime === 'image/jpeg' ? 'jpg' : 'png';
+    const rawMsg = String(req.body?.message || '').trim();
+    const message =
+      (rawMsg || `Ahoy! Attached is your MIDSnap photostrip (${strip.code}). Thank you for snapping with us!`).slice(
+        0,
+        2000
+      );
+
+    let cfg;
+    try {
+      const mailer = createMailer();
+      cfg = mailer.cfg;
+      await mailer.transporter.sendMail({
+        from: cfg.from,
+        to,
+        subject: `Your MIDSnap Photostrip (${strip.code})`,
+        text: message,
+        attachments: [
+          {
+            filename: `midsnap-${strip.code}-4x6.${ext}`,
+            content: data,
+            contentType: mime,
+          },
+        ],
+      });
+    } catch (smtpErr) {
+      const specificMsg = formatSmtpError(smtpErr, cfg);
+      console.error('SMTP email send failed:', smtpErr?.code || '', smtpErr?.message || smtpErr);
+      throw new HttpError(502, specificMsg);
+    }
+
+    res.json({ ok: true, to });
   } catch (err) {
     next(err);
   }

@@ -244,14 +244,87 @@ export function renderStripToCanvas(
   ctx.fillRect(0, 0, W, H);
 
   if (!frame) {
-    ctx.fillStyle = '#0284c7';
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#06b6d4');
+    grad.addColorStop(0.5, '#0891b2');
+    grad.addColorStop(1, '#0ea5e9');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#facc15';
-    ctx.font = '700 32px Fredoka, sans-serif';
+
+    // Vertical Bikini Bottom stripes
+    for (let x = 0; x < W; x += 64) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillRect(x, 0, 44, H);
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.1)';
+      ctx.fillRect(x + 44, 0, 10, H);
+    }
+
+    // Sea-flower outlines
+    const drawFlower = (cx: number, cy: number, r: number, color: string) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(2, r * 0.16);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 5; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI * 2) / 5);
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.25);
+        ctx.bezierCurveTo(-r * 0.45, -r * 0.95, r * 0.45, -r * 0.95, 0, -r * 0.25);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const flowerSpots: [number, number, number, string][] = [
+      [W * 0.18, H * 0.14, 34, 'rgba(253, 224, 71, 0.26)'],
+      [W * 0.82, H * 0.2, 28, 'rgba(244, 114, 182, 0.24)'],
+      [W * 0.22, H * 0.78, 30, 'rgba(244, 114, 182, 0.22)'],
+      [W * 0.78, H * 0.84, 38, 'rgba(253, 224, 71, 0.25)'],
+      [W * 0.5, H * 0.28, 22, 'rgba(255, 255, 255, 0.2)'],
+    ];
+    for (const [fx, fy, fr, fc] of flowerSpots) {
+      drawFlower(fx, fy, fr, fc);
+    }
+
+    // Floating bubbles
+    const bubbles: [number, number, number][] = [
+      [W * 0.14, H * 0.34, 14],
+      [W * 0.86, H * 0.4, 18],
+      [W * 0.32, H * 0.18, 9],
+      [W * 0.7, H * 0.68, 12],
+      [W * 0.16, H * 0.62, 8],
+      [W * 0.84, H * 0.1, 10],
+      [W * 0.48, H * 0.86, 15],
+    ];
+    for (const [bx, by, br] of bubbles) {
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
     ctx.textAlign = 'center';
+    ctx.strokeStyle = '#0f2942';
+    ctx.lineWidth = 6;
+    ctx.lineJoin = 'round';
+    ctx.font = '700 32px Fredoka, sans-serif';
+    ctx.strokeText('Select or upload an SVG frame', W / 2, H / 2 - 14);
+    ctx.fillStyle = '#fde047';
     ctx.fillText('Select or upload an SVG frame', W / 2, H / 2 - 14);
-    ctx.fillStyle = '#e0f2fe';
-    ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+
+    ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+    ctx.lineWidth = 4;
+    ctx.strokeText('Green (#00FF00) areas become photo windows', W / 2, H / 2 + 24);
+    ctx.fillStyle = '#ffffff';
     ctx.fillText('Green (#00FF00) areas become photo windows', W / 2, H / 2 + 24);
     return;
   }
