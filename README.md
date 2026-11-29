@@ -1,42 +1,86 @@
-# MIDSnap: Photostrip Maker
+# MIDSnap — Bikini Bottom Photostrip Studio
 
-## Run it
+A React + Vite + Express photostrip maker inspired by Bikini Bottom. It includes a live countdown webcam photobooth, reusable SVG frames with `#00FF00` chroma-key windows, photo filters, 4 × 6 in borderless printing, QR sharing via Cloudinary, a simplified Photo Log for finished strips, and normalized asset caching with cleanup controls.
 
+---
+
+## Architecture & Database ERD
+
+MIDSnap uses a normalized relational schema (documented in `schema.sql` and stored in `data/db.json` by default):
+
+- **`frames`**: Deduplicated by SHA-256 (`id`, `sha256`, `name`, `tag`, `svg`, `slot_count`). User-uploaded SVG strip templates with optional tags (e.g. `GAAP`, `Event`) and full upload/edit/delete CRUD.
+- **`photos`**: Deduplicated by SHA-256 (`id`, `sha256`, `name`, `mime`, `data`, `bytes`). Photos can be reused across multiple photostrips without duplicating storage.
+- **`midsnapped_strips`**: Saved strips referencing `frame_id` (`id`, `uid`, `code`, `title`, `frame_id`, `filter_preset`, `caption`, `thumb`, `download_count`, `print_count`).
+- **`strip_slots`**: Junction rows linking each slot of a strip (`strip_id`, `row_idx`) to a reusable `photo_id` with crop settings (`zoom`, `offset_x`, `offset_y`).
+- **`share_links`**: Optional 24-hour Cloudinary QR links linked to `strip_id`.
+- **`photo_log`**: Simplified log recording **only finished (MIDSnapped)** photostrips.
+
+### Cache Cleanup
+Because `midsnapped_strips` and `strip_slots` reference `frames` and `photos` by ID, deleting a strip leaves unreferenced assets eligible for cleanup. Open **Settings** in the sidebar to inspect referenced vs. unreferenced counts and safely clear unreferenced photos, frames, or expired share links.
+
+---
+
+## Building and Running on Your Own Server (Without AI Studio)
+
+### Prerequisites
+- **Node.js** `20+` (tested on Node `22`)
+- **npm** `10+`
+
+### 1. Clone and Install Dependencies
 ```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-# MySQL (5.7.8+ / 8.x): create the database and a user
-mysql -u root -p -e "CREATE DATABASE midsnap CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-                     CREATE USER 'midsnap'@'localhost' IDENTIFIED BY 'change-me';
-                     GRANT ALL ON midsnap.* TO 'midsnap'@'localhost';"
-
-cp .env.example .env        # fill in the MySQL password and the Cloudinary URL
-flask --app app init-db     # creates the tables (also upgrades a database from an older version)
-flask --app app run --host 0.0.0.0        # or: gunicorn -w 2 -b 0.0.0.0:5000 app:app   (Windows: waitress-serve app:app)
+git clone <your-repo-url> midsnap
+cd midsnap
+npm install
 ```
 
-## Customer download links (Cloudinary)
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` and fill in optional values:
+```bash
+cp .env.example .env
+```
 
-Press **Generate QR code** in a strip's popup: the high-quality PNG (600 dpi) is uploaded to Cloudinary and the QR code
-points straight to the Cloudinary URL, so phones can open it from anywhere (no public server address needed).
-The link works for 24 hours (`SHARE_TTL_HOURS`), then the file is deleted from Cloudinary. Expired files are removed
-when the app runs, and you can also run `flask --app app purge-expired` from cron (for example every 15 minutes).
-Cloudinary's free plan accepts images up to 10 MB: if a 600 dpi PNG is larger than `SHARE_MAX_MB`, that strip is
-uploaded as a 300 dpi PNG instead.
+Available variables in `.env`:
+| Variable | Default | Description |
+|---|---|---|
+| `STAFF_USER` | `staff` | Single staff account username for the Sign-In page |
+| `STAFF_PASSWORD` | _(required)_ | Staff account password verified on the Sign-In page |
+| `CLOUDINARY_URL` | _(empty)_ | `cloudinary://KEY:SECRET@CLOUD` for QR code uploads |
+| `CLOUDINARY_FOLDER` | `midsnap` | Folder inside Cloudinary |
+| `SHARE_TTL_HOURS` | `24` | Expiration hours for uploaded QR strips |
+| `SHARE_MAX_MB` | `9.5` | Max PNG size before falling back to 300 DPI |
 
-## Printing (4 x 6 in, borderless)
+### 3. Build for Production
+```bash
+npm run build
+```
+This runs TypeScript type-checking (`tsc --noEmit`) and bundles the React + Vite frontend into `dist/`.
 
-**Print** opens the browser's own print window with the strip at 4 x 6 in and no margins (nothing is sent from the server).
-A browser cannot choose the paper type or the quality, so a reminder asks you to pick glossy photo paper and high
-quality in that window.
+### 4. Start the Production Server
+```bash
+npm start
+```
+The Express server listens on `0.0.0.0:3000`, serves the built `dist/` SPA, handles all `/api/*` endpoints, and persists data to `./data/db.json`.
 
-## Using it
+### Development Mode (Hot Reload)
+```bash
+npm run dev
+```
+Runs Express with Vite dev middleware on `http://localhost:3000`.
 
-* After **MIDSnap-it**, a popup opens for the new strip with **Download PNG / JPG**, **Generate QR code** and **Print**.
-  Clicking any row in the MIDSnapped section opens the same popup. Rows only have **Edit** and **Remove**.
-* Every strip has an ID (`XXXX-XXXX`) shown in the Preview heading before it is MIDSnapped, and on its MIDSnapped row.
-* The MIDSnapped list scrolls once it has 5 or more rows.
-* The **Print details** section is collapsed by default.
+### Optional: Running Behind Nginx + PM2
+```bash
+npm install -g pm2
+npm run build
+pm2 start server.js --name midsnap --env production
+pm2 save
+```
+Ensure your reverse proxy (`nginx` / `caddy`) proxies port `80`/`443` to `http://127.0.0.1:3000` and sets `client_max_body_size 100M;` for high-resolution photo uploads.
 
-Saved strips can be reopened with **Edit** in the MIDSnapped section.
+---
+
+## Custom SVG Frames
+
+Any `.svg` file with solid `#00FF00` shapes works as a photostrip frame:
+1. Design your frame in Figma, Illustrator, or Inkscape with a `2:3` (4 × 6 in) `viewBox` (e.g., `0 0 1200 1800`).
+2. Place `#00FF00` rectangles or shapes wherever photos should appear.
+3. Upload the `.svg` in the **Frames** tab.

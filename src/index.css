@@ -1,0 +1,355 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Spongeboy Me Bob';
+  src: url('/fonts/SpongeboyMeBob.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ocean-teal: #0891b2;
+  --ocean-blue: #1d4ed8;
+  --ocean-violet: #4c1d95;
+  --ocean-sky: #e0f2fe;
+  --sponge-yellow: #facc15;
+  --sponge-gold: #eab308;
+  --navy-ink: #0f2942;
+  --slate-mute: #335573;
+  --font-sponge: 'Spongeboy Me Bob', 'Fredoka', cursive;
+  --font-display: 'Fredoka', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+html,
+body {
+  margin: 0;
+  color: var(--navy-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background-color: #1e1b4b;
+}
+
+.font-sponge {
+  font-family: var(--font-sponge);
+  letter-spacing: 0.04em;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* SpongeBob title outline shadow on teal/cobalt headers */
+.sponge-title {
+  font-family: var(--font-sponge);
+  color: #fde047;
+  line-height: 1.15;
+  text-shadow:
+    0 3px 0 #0f2942,
+    -1.5px -1.5px 0 #0f2942,
+    1.5px -1.5px 0 #0f2942,
+    -1.5px 1.5px 0 #0f2942,
+    1.5px 1.5px 0 #0f2942;
+  letter-spacing: 0.05em;
+}
+
+/* SpongeBob title on the yellow fixed top bar */
+.sponge-title-on-yellow {
+  font-family: var(--font-sponge);
+  color: #0284c7;
+  line-height: 1.15;
+  text-shadow:
+    0 3px 0 #0f2942,
+    -1.5px -1.5px 0 #0f2942,
+    1.5px -1.5px 0 #0f2942,
+    -1.5px 1.5px 0 #0f2942,
+    1.5px 1.5px 0 #0f2942;
+  letter-spacing: 0.05em;
+}
+
+/* 3D Extruded Depth SpongeBob Title for Login Portal */
+.sponge-title-hero {
+  font-family: var(--font-sponge);
+  color: #fde047;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  -webkit-text-stroke: 2px #0f2942;
+  text-shadow:
+    0 2px 0 #ca8a04,
+    0 4px 0 #0f2942,
+    0 6px 0 #0f2942,
+    0 8px 0 #0c4a6e,
+    0 10px 0 #082f49,
+    -2px -2px 0 #0f2942,
+    2px -2px 0 #0f2942,
+    -2px 2px 0 #0f2942,
+    2px 2px 0 #0f2942,
+    0 14px 22px rgba(8, 47, 73, 0.65);
+}
+
+/* Bikini Bottom & #MIDSA1om Patterned Banners (never plain flat blue) */
+.bikini-banner-bg {
+  background-color: #0891b2;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='-60 -60 120 120'%3E%3Cg fill='none' stroke='rgba(253,224,71,0.18)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3C/g%3E%3Ccircle cx='40' cy='-36' r='6' fill='rgba(255,255,255,0.12)' stroke='rgba(255,255,255,0.22)' stroke-width='1.5'/%3E%3Ccircle cx='-42' cy='38' r='4' fill='rgba(255,255,255,0.12)' stroke='rgba(255,255,255,0.2)' stroke-width='1.5'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 44px,
+      rgba(15, 23, 42, 0.16) 44px,
+      rgba(15, 23, 42, 0.16) 48px
+    ),
+    linear-gradient(125deg, #0891b2 0%, #1d4ed8 55%, #4c1d95 100%);
+  background-size: 120px 120px, auto, auto;
+}
+
+/* Translucent Bikini Bottom + #MIDSA1om Striped Pattern Layer over the Scenery Image */
+.bikini-backdrop-overlay {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='-64 -64 128 128'%3E%3Cg fill='none' stroke='rgba(253,224,71,0.24)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0-10 C-12-34 12-34 0-10 M10-3 C34-14 36 10 10-3 M6 8 C26 28 3 38 6 8 M-6 8 C-3 38 -26 28 -6 8 M-10-3 C-36 10 -34-14 -10-3'/%3E%3Ccircle cx='0' cy='0' r='7'/%3E%3C/g%3E%3Ccircle cx='42' cy='-38' r='7' fill='rgba(255,255,255,0.14)' stroke='rgba(255,255,255,0.34)' stroke-width='1.6'/%3E%3Ccircle cx='-44' cy='40' r='4.5' fill='rgba(255,255,255,0.14)' stroke='rgba(255,255,255,0.3)' stroke-width='1.5'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 48px,
+      rgba(15, 23, 42, 0.18) 48px,
+      rgba(15, 23, 42, 0.18) 54px
+    ),
+    linear-gradient(125deg, rgba(8, 145, 178, 0.28) 0%, rgba(29, 78, 216, 0.25) 55%, rgba(76, 29, 149, 0.36) 100%);
+  background-size: 128px 128px, auto, auto;
+}
+
+.bikini-sidebar-bg {
+  background-color: #0369a1;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='-48 -48 96 96'%3E%3Cg fill='none' stroke='rgba(34,211,238,0.18)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0-8 C-9-26 9-26 0-8 M8-2 C26-11 27 8 8-2 M5 6 C20 22 2 29 5 6 M-5 6 C-2 29 -20 22 -5 6 M-8-2 C-27 8 -26-11 -8-2'/%3E%3Ccircle cx='0' cy='0' r='5'/%3E%3C/g%3E%3Ccircle cx='28' cy='-28' r='5' fill='rgba(255,255,255,0.08)' stroke='rgba(255,255,255,0.18)' stroke-width='1.2'/%3E%3Ccircle cx='-28' cy='26' r='3.5' fill='rgba(255,255,255,0.08)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #0891b2 0%, #0369a1 52%, #312e81 100%);
+  background-size: 96px 96px, auto;
+}
+
+/* SpongeBob Porous Yellow Pattern (works on both buttons and full surfaces) */
+.sponge-btn-yellow {
+  background-color: #facc15;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='12' cy='14' r='4.2' fill='rgba(180,83,9,0.22)'/%3E%3Ccircle cx='12' cy='14' r='2.8' fill='rgba(202,138,4,0.24)'/%3E%3Ccircle cx='48' cy='18' r='5.6' fill='rgba(180,83,9,0.2)'/%3E%3Ccircle cx='48' cy='18' r='3.8' fill='rgba(202,138,4,0.22)'/%3E%3Ccircle cx='30' cy='46' r='4.8' fill='rgba(180,83,9,0.22)'/%3E%3Ccircle cx='30' cy='46' r='3.1' fill='rgba(202,138,4,0.24)'/%3E%3Ccircle cx='54' cy='52' r='2.6' fill='rgba(180,83,9,0.18)'/%3E%3Ccircle cx='18' cy='38' r='2.2' fill='rgba(254,249,195,0.55)'/%3E%3Ccircle cx='38' cy='8' r='2.4' fill='rgba(254,249,195,0.5)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fde047 0%, #facc15 100%);
+  background-size: 64px 64px, auto;
+}
+button.sponge-btn-yellow:hover:not(:disabled),
+a.sponge-btn-yellow:hover,
+.hover-sponge-yellow:hover:not(:disabled) {
+  background-color: #fde047;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='12' cy='14' r='4.2' fill='rgba(180,83,9,0.25)'/%3E%3Ccircle cx='12' cy='14' r='2.8' fill='rgba(202,138,4,0.27)'/%3E%3Ccircle cx='48' cy='18' r='5.6' fill='rgba(180,83,9,0.22)'/%3E%3Ccircle cx='48' cy='18' r='3.8' fill='rgba(202,138,4,0.24)'/%3E%3Ccircle cx='30' cy='46' r='4.8' fill='rgba(180,83,9,0.24)'/%3E%3Ccircle cx='30' cy='46' r='3.1' fill='rgba(202,138,4,0.26)'/%3E%3Ccircle cx='54' cy='52' r='2.6' fill='rgba(180,83,9,0.2)'/%3E%3Ccircle cx='18' cy='38' r='2.2' fill='rgba(254,249,195,0.65)'/%3E%3Ccircle cx='38' cy='8' r='2.4' fill='rgba(254,249,195,0.6)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fef08a 0%, #fde047 100%);
+  background-size: 64px 64px, auto;
+}
+
+.sponge-yellow-soft {
+  background-color: #fef08a;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='12' cy='14' r='4' fill='rgba(202,138,4,0.18)'/%3E%3Ccircle cx='48' cy='18' r='5.2' fill='rgba(202,138,4,0.16)'/%3E%3Ccircle cx='30' cy='46' r='4.5' fill='rgba(202,138,4,0.18)'/%3E%3Ccircle cx='18' cy='38' r='2.2' fill='rgba(255,255,255,0.55)'/%3E%3Ccircle cx='38' cy='8' r='2.2' fill='rgba(255,255,255,0.5)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fef9c3 0%, #fef08a 100%);
+  background-size: 64px 64px, auto;
+}
+
+/* Bikini Bottom Ocean Bubble & Flower Button Pattern */
+.sponge-btn-ocean {
+  background-color: #0891b2;
+  background-image:
+    radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.22) 5px, transparent 5.5px),
+    radial-gradient(circle at 78% 72%, rgba(34, 211, 238, 0.28) 7px, transparent 7.5px),
+    radial-gradient(circle at 84% 24%, rgba(255, 255, 255, 0.16) 3.5px, transparent 4px),
+    linear-gradient(135deg, #0891b2 0%, #1d4ed8 100%);
+}
+.sponge-btn-ocean:hover:not(:disabled) {
+  background-image:
+    radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.28) 5px, transparent 5.5px),
+    radial-gradient(circle at 78% 72%, rgba(34, 211, 238, 0.36) 7px, transparent 7.5px),
+    radial-gradient(circle at 84% 24%, rgba(255, 255, 255, 0.22) 3.5px, transparent 4px),
+    linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+}
+
+/* Snapshot shutter & canvas pop animations */
+@keyframes shutterFlash {
+  0% { opacity: 0.96; }
+  100% { opacity: 0; }
+}
+
+@keyframes snapBounce {
+  0% { transform: scale(1); }
+  28% { transform: scale(0.95) rotate(-0.8deg); }
+  65% { transform: scale(1.03) rotate(0.4deg); }
+  100% { transform: scale(1); }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes navPop {
+  0% { transform: scale(0.95); }
+  55% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bubbleRise {
+  0% {
+    transform: translateY(15vh) translateX(0) scale(0.82);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-45vh) translateX(16px) scale(1);
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(-108vh) translateX(-12px) scale(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes bubbleIdle {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-14px) translateX(6px) scale(1.07);
+  }
+}
+
+@keyframes flowerIdle {
+  0%, 100% {
+    transform: translateY(0px) rotate(-4deg) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) rotate(6deg) scale(1.05);
+  }
+}
+
+@keyframes jellyFloat {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-16px) translateX(10px) rotate(4deg);
+  }
+}
+
+.animate-shutter {
+  animation: shutterFlash 0.55s ease-out forwards;
+}
+
+.animate-snap-bounce {
+  animation: snapBounce 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.animate-toast-in {
+  animation: toastIn 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+}
+
+.animate-view-enter {
+  animation: viewEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-nav-pop {
+  animation: navPop 0.24s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.animate-drawer-in {
+  animation: drawerIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-bubble-rise {
+  animation: bubbleRise var(--dur, 16s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.animate-bubble-idle {
+  animation: bubbleIdle var(--dur, 5.5s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.animate-flower-idle {
+  animation: flowerIdle var(--dur, 8s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.animate-jelly-float {
+  animation: jellyFloat var(--dur, 9s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 4x6 borderless print container */
+#print-root {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  body > *:not(#print-root) {
+    display: none !important;
+  }
+  #print-root {
+    display: block !important;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  #print-root img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+  }
+}
