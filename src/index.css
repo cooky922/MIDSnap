@@ -72,6 +72,19 @@ body {
 }
 
 /* SpongeBob title on the yellow fixed top bar */
+.sponge-title-on-brown {
+  font-family: var(--font-sponge);
+  color: #ad684c;
+  line-height: 1.15;
+  text-shadow:
+    0 3px 0 #6a3520,
+    -1.5px -1.5px 0 #6a3520,
+    1.5px -1.5px 0 #6a3520,
+    -1.5px 1.5px 0 #6a3520,
+    1.5px 1.5px 0 #6a3520;
+  letter-spacing: 0.05em;
+}
+
 .sponge-title-on-yellow {
   font-family: var(--font-sponge);
   color: #0284c7;

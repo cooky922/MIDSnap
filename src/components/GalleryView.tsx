@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Clock, Copy, Download, Edit3, ExternalLink, Eye, Printer, Search, Trash2, X } from 'lucide-react';
 import { formatTimeAgo } from '../lib/api';
 import { exportStripImage, parseSvgFrame } from '../lib/photostrip';
@@ -24,9 +24,15 @@ export function GalleryView({
   onGoStudio,
 }: GalleryViewProps) {
   const [query, setQuery] = useState('');
-  const [previewStrip, setPreviewStrip] = useState<StripItem | null>(null);
+  const [previewStripId, setPreviewStripId] = useState<string | null>(null);
   const [fullPreviewUrl, setFullPreviewUrl] = useState<string | null>(null);
   const [renderingPreview, setRenderingPreview] = useState(false);
+  const renderedPreviewKeyRef = useRef<string | null>(null);
+
+  const previewStrip = useMemo(
+    () => (previewStripId ? strips.find((s) => s.id === previewStripId) || null : null),
+    [previewStripId, strips]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -39,15 +45,22 @@ export function GalleryView({
     );
   }, [strips, query]);
 
-  // Render crisp full-resolution preview when a strip preview is opened
+  // Render crisp full-resolution preview when a strip preview is opened or edited
   useEffect(() => {
     if (!previewStrip) {
+      renderedPreviewKeyRef.current = null;
       setFullPreviewUrl((prev) => {
         if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
         return null;
       });
       return;
     }
+
+    const renderKey = `${previewStrip.id}|${previewStrip.updatedAt}|${previewStrip.frameSvgUrl || ''}|${previewStrip.filterPreset}|${previewStrip.caption}`;
+    if (renderedPreviewKeyRef.current === renderKey) {
+      return;
+    }
+    renderedPreviewKeyRef.current = renderKey;
 
     let cancelled = false;
     let builtSlots: StudioSlot[] = [];
@@ -171,7 +184,7 @@ export function GalleryView({
             >
               <button
                 type="button"
-                onClick={() => setPreviewStrip(s)}
+                onClick={() => setPreviewStripId(s.id)}
                 className="shrink-0 overflow-hidden rounded-xl border-2 border-[#0891b2] bg-[#e0f2fe] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#facc15]"
                 aria-label={`Preview ${s.code}`}
               >
@@ -185,7 +198,7 @@ export function GalleryView({
               <div className="flex flex-1 min-w-0 flex-col justify-between">
                 <div>
                   <h2
-                    onClick={() => setPreviewStrip(s)}
+                    onClick={() => setPreviewStripId(s.id)}
                     className="font-mono-num font-display text-lg font-bold text-[#0f2942] truncate cursor-pointer hover:text-[#0891b2]"
                     title={s.code}
                   >
@@ -215,7 +228,7 @@ export function GalleryView({
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setPreviewStrip(s)}
+                    onClick={() => setPreviewStripId(s.id)}
                     className="inline-flex items-center gap-1 rounded-lg border border-[#0f2942] bg-[#e0f2fe] px-2.5 py-1.5 text-xs font-bold text-[#0f2942] hover:bg-[#bae6fd] cursor-pointer"
                   >
                     <Eye className="h-3 w-3 text-[#0891b2]" aria-hidden="true" />
@@ -284,7 +297,7 @@ export function GalleryView({
               </div>
               <button
                 type="button"
-                onClick={() => setPreviewStrip(null)}
+                onClick={() => setPreviewStripId(null)}
                 aria-label="Close preview"
                 className="rounded-lg p-1.5 text-[#0f2942] hover:bg-black/10 cursor-pointer"
               >
@@ -310,7 +323,7 @@ export function GalleryView({
                 type="button"
                 onClick={() => {
                   const s = previewStrip;
-                  setPreviewStrip(null);
+                  setPreviewStripId(null);
                   onEditStrip(s);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0f2942] bg-[#f0f9ff] px-4 py-2 text-xs font-bold text-[#0f2942] shadow-[0_2px_0_#0f2942] hover:bg-[#e0f2fe] cursor-pointer"
@@ -322,7 +335,7 @@ export function GalleryView({
                 type="button"
                 onClick={() => {
                   const s = previewStrip;
-                  setPreviewStrip(null);
+                  setPreviewStripId(null);
                   onOpenStrip(s);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0f2942] sponge-btn-yellow px-4 py-2 text-xs font-bold text-[#0f2942] shadow-[0_2px_0_#0f2942] cursor-pointer"

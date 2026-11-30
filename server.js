@@ -144,7 +144,25 @@ function getRequestSession(req) {
   return db.sessions.find((s) => safeEqualStr(s.tokenHash, th) && s.expiresAt > Date.now()) || null;
 }
 
-function issueSessionCookie(res, username) {
+function isSecureRequest(req) {
+  if (req.secure) return true;
+  const xfProto = String(req.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase();
+  if (xfProto === 'https') return true;
+  const origin = String(req.get('origin') || '').toLowerCase();
+  if (origin.startsWith('https://')) return true;
+  const referer = String(req.get('referer') || '').toLowerCase();
+  if (referer.startsWith('https://')) return true;
+  return false;
+}
+
+function sessionCookieAttrs(req) {
+  if (isSecureRequest(req)) {
+    return 'Path=/; HttpOnly; Secure; SameSite=None; Partitioned';
+  }
+  return 'Path=/; HttpOnly; SameSite=Lax';
+}
+
+function issueSessionCookie(req, res, username) {
   pruneExpiredSessions();
   const rawToken = crypto.randomBytes(32).toString('base64url');
   const now = Date.now();
@@ -158,7 +176,7 @@ function issueSessionCookie(res, username) {
   const maxAgeSec = Math.floor(SESSION_TTL_MS / 1000);
   res.setHeader(
     'Set-Cookie',
-    `${SESSION_COOKIE}=${encodeURIComponent(rawToken)}; Path=/; Max-Age=${maxAgeSec}; HttpOnly; Secure; SameSite=None; Partitioned`
+    `${SESSION_COOKIE}=${encodeURIComponent(rawToken)}; Max-Age=${maxAgeSec}; ${sessionCookieAttrs(req)}`
   );
 }
 
@@ -172,7 +190,7 @@ function clearSessionCookie(req, res) {
   }
   res.setHeader(
     'Set-Cookie',
-    `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None; Partitioned`
+    `${SESSION_COOKIE}=; Max-Age=0; ${sessionCookieAttrs(req)}`
   );
 }
 
@@ -298,7 +316,7 @@ function stripDto(s) {
     frameId: s.frameId,
     frameName: frame ? frame.name : 'Unknown frame',
     frameTag: frame ? frame.tag || '' : '',
-    frameSvgUrl: frame ? `/api/frames/${frame.id}/svg` : null,
+    frameSvgUrl: frame ? `/api/frames/${frame.id}/svg?v=${frame.updatedAt}` : null,
     filterPreset: s.filterPreset || 'none',
     caption: s.caption || '',
     photoCount: slots.filter((sl) => sl.photoId !== null).length,
@@ -330,7 +348,7 @@ function logDto(r) {
     downloadTimes: r.downloadTimes,
     printTimes: r.printTimes,
     printDetails: r.printDetails,
-    thumbUrl: `/api/log/${r.id}/thumb`,
+    thumbUrl: `/api/log/${r.id}/thumb?v=${r.updatedAt || r.shotAt}`,
   };
 }
 
@@ -661,18 +679,23 @@ app.use((req, res, next) => {
 
 // ---- Single Staff Account Session Authentication
 app.get('/api/auth/status', (req, res) => {
+  refreshEnvFromDotEnv();
+  const staffPass = cleanEnv('STAFF_PASSWORD') || STAFF_PASSWORD;
   res.setHeader('Cache-Control', 'no-store');
   const session = getRequestSession(req);
   res.json({
     authenticated: Boolean(session),
     user: session ? { username: session.username } : null,
-    configured: Boolean(STAFF_PASSWORD),
+    configured: Boolean(staffPass),
   });
 });
 
 app.post('/api/auth/login', (req, res, next) => {
   try {
-    if (!STAFF_PASSWORD) {
+    refreshEnvFromDotEnv();
+    const staffUser = cleanEnv('STAFF_USER') || STAFF_USER;
+    const staffPass = cleanEnv('STAFF_PASSWORD') || STAFF_PASSWORD;
+    if (!staffPass) {
       throw new HttpError(
         412,
         'Staff password is not configured yet. Set STAFF_PASSWORD (and optional STAFF_USER) in Settings -> Secrets or .env.'
@@ -685,15 +708,15 @@ app.post('/api/auth/login', (req, res, next) => {
       throw new HttpError(400, 'Please enter both username and password.');
     }
 
-    const userOk = safeEqualStr(username, STAFF_USER);
-    const passOk = safeEqualStr(password, STAFF_PASSWORD);
+    const userOk = safeEqualStr(username, staffUser);
+    const passOk = safeEqualStr(password, staffPass);
 
     if (!userOk || !passOk) {
       throw new HttpError(401, 'Invalid username or password.');
     }
 
-    issueSessionCookie(res, STAFF_USER);
-    res.json({ user: { username: STAFF_USER } });
+    issueSessionCookie(req, res, staffUser);
+    res.json({ user: { username: staffUser } });
   } catch (err) {
     next(err);
   }
@@ -1061,6 +1084,7 @@ app.put('/api/snaps/:uid', upload.any(), (req, res, next) => {
       logEntry.frameTag = frame.tag || '';
       logEntry.photoCount = filledCount;
       logEntry.thumbBase64 = thumbBuf.toString('base64');
+      logEntry.updatedAt = now;
     }
 
     saveDb();

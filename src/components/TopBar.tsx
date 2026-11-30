@@ -36,7 +36,7 @@ export function TopBar({
             alt="MIDSnap logo"
             className="h-9 w-9 md:h-11 md:w-11 shrink-0 object-contain drop-shadow-[0_2px_3px_rgba(15,41,66,0.45)] transition-transform duration-200 group-hover:rotate-[-4deg] group-hover:scale-105"
           />
-          <span className="sponge-title-on-yellow text-2xl md:text-3xl leading-none whitespace-nowrap">
+          <span className="text-[#00FF00] sponge-title-on-brown text-2xl md:text-3xl leading-none whitespace-nowrap">
             MIDSNAP
           </span>
         </button>

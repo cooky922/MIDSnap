@@ -83,16 +83,25 @@ export function StripModal({
   const [copies, setCopies] = useState(printSettings.defaultCopies);
   const [copiedLink, setCopiedLink] = useState(false);
   const qrCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const prevStripIdRef = useRef<string | null>(null);
+  const prevDefaultCopiesRef = useRef<number>(printSettings.defaultCopies);
 
   useEffect(() => {
-    if (strip) {
-      setActivePanel('none');
-      setEmailTo('');
-      setEmailMessage(getDefaultEmailMessage(strip.code));
-      setEmailError(null);
-      setCopiedMsg(false);
+    const nextId = strip?.id ?? null;
+    if (nextId !== prevStripIdRef.current) {
+      prevStripIdRef.current = nextId;
+      if (strip) {
+        setActivePanel('none');
+        setEmailTo('');
+        setEmailMessage(getDefaultEmailMessage(strip.code));
+        setEmailError(null);
+        setCopiedMsg(false);
+        setCopies(printSettings.defaultCopies);
+      }
+    } else if (prevDefaultCopiesRef.current !== printSettings.defaultCopies) {
       setCopies(printSettings.defaultCopies);
     }
+    prevDefaultCopiesRef.current = printSettings.defaultCopies;
   }, [strip, printSettings.defaultCopies]);
 
   useEffect(() => {

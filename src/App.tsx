@@ -360,6 +360,42 @@ export function App() {
     };
   }, []);
 
+  const syncInFlightRef = useRef(false);
+  const lastSyncAtRef = useRef(0);
+
+  const applyBootstrapData = useCallback((data: BootstrapResponse) => {
+    const nextFramesJson = JSON.stringify(data.frames);
+    setFrames((prev) => (JSON.stringify(prev) === nextFramesJson ? prev : data.frames));
+    setActiveFrame((curr) => {
+      if (!curr || !curr.frameId) return curr;
+      const matched = data.frames.find((f) => f.id === curr.frameId);
+      if (!matched) return curr;
+      if (matched.name === curr.name && matched.tag === curr.tag) return curr;
+      return { ...curr, name: matched.name, tag: matched.tag };
+    });
+
+    const nextPhotosJson = JSON.stringify(data.photos);
+    setPhotos((prev) => (JSON.stringify(prev) === nextPhotosJson ? prev : data.photos));
+
+    const nextStripsJson = JSON.stringify(data.midsnapped);
+    setStrips((prev) => (JSON.stringify(prev) === nextStripsJson ? prev : data.midsnapped));
+    setActiveStripModal((curr) => {
+      if (!curr) return null;
+      const fresh = data.midsnapped.find((s) => s.id === curr.id);
+      if (!fresh) return null;
+      return JSON.stringify(fresh) === JSON.stringify(curr) ? curr : fresh;
+    });
+
+    const nextLogJson = JSON.stringify(data.log);
+    setLog((prev) => (JSON.stringify(prev) === nextLogJson ? prev : data.log));
+
+    const nextCacheJson = JSON.stringify(data.cache);
+    setCache((prev) => (JSON.stringify(prev) === nextCacheJson ? prev : data.cache));
+
+    const nextShareJson = JSON.stringify(data.share);
+    setShareConfig((prev) => (JSON.stringify(prev) === nextShareJson ? prev : data.share));
+  }, []);
+
   // Load workspace data once signed in
   useEffect(() => {
     if (!authUser) {
@@ -372,12 +408,8 @@ export function App() {
     api<BootstrapResponse>('GET', '/api/bootstrap')
       .then(async (data) => {
         if (cancelled) return;
-        setFrames(data.frames);
-        setPhotos(data.photos);
-        setStrips(data.midsnapped);
-        setLog(data.log);
-        setCache(data.cache);
-        setShareConfig(data.share);
+        applyBootstrapData(data);
+        lastSyncAtRef.current = Date.now();
         if (data.frames.length > 0 && initialPrefs.mode !== 'clear') {
           let preferred: FrameItem | undefined;
           if (initialPrefs.mode === 'pinned' && initialPrefs.pinnedFrameId) {
@@ -400,7 +432,51 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [authUser, handleAuthError, selectFrameItem, showToast]);
+  }, [authUser, applyBootstrapData, handleAuthError, selectFrameItem, showToast]);
+
+  // Auto-refresh strips, log, frames, photos, and cache every 10 seconds (no manual refresh needed)
+  useEffect(() => {
+    if (!authUser) return;
+    let disposed = false;
+
+    const syncNow = async (force = false) => {
+      if (disposed || syncInFlightRef.current) return;
+      if (!force && document.hidden) return;
+      syncInFlightRef.current = true;
+      try {
+        const data = await api<BootstrapResponse>('GET', '/api/bootstrap');
+        if (disposed) return;
+        applyBootstrapData(data);
+        lastSyncAtRef.current = Date.now();
+      } catch (err) {
+        if (!disposed) {
+          handleAuthError(err);
+        }
+      } finally {
+        syncInFlightRef.current = false;
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      void syncNow(false);
+    }, 10_000);
+
+    const handleWakeSync = () => {
+      if (!document.hidden && Date.now() - lastSyncAtRef.current >= 2500) {
+        void syncNow(true);
+      }
+    };
+
+    window.addEventListener('focus', handleWakeSync);
+    document.addEventListener('visibilitychange', handleWakeSync);
+
+    return () => {
+      disposed = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', handleWakeSync);
+      document.removeEventListener('visibilitychange', handleWakeSync);
+    };
+  }, [authUser, applyBootstrapData, handleAuthError]);
 
   async function handleLogout() {
     try {
