@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle,
-  Camera,
-  Clock,
-  Copy,
   Download,
   Mail,
   Paperclip,
@@ -11,10 +9,8 @@ import {
   QrCode,
   Send,
   Share2,
-  Trash2,
   X,
 } from 'lucide-react';
-import { formatTimeAgo } from '../lib/api';
 import { drawQRToCanvas, exportStripImage, parseSvgFrame } from '../lib/photostrip';
 import type { PrintSettings, ShareConfig, StripItem, StudioSlot } from '../types';
 
@@ -24,9 +20,6 @@ interface StripModalProps {
   printSettings: PrintSettings;
   isOnline: boolean;
   onClose: () => void;
-  onEdit: (strip: StripItem) => void;
-  onDuplicate: (strip: StripItem) => Promise<void>;
-  onDelete: (strip: StripItem) => Promise<void>;
   onLogEvent: (uid: string, kind: 'download' | 'print', copies?: number) => Promise<void>;
   onCreateShare: (uid: string, pngBlob: Blob) => Promise<{ url: string; expires: number }>;
   onDeleteShare: (uid: string) => Promise<void>;
@@ -65,9 +58,6 @@ export function StripModal({
   printSettings,
   isOnline,
   onClose,
-  onEdit,
-  onDuplicate,
-  onDelete,
   onLogEvent,
   onCreateShare,
   onDeleteShare,
@@ -98,17 +88,11 @@ export function StripModal({
         setCopiedMsg(false);
         setCopies(printSettings.defaultCopies);
       }
-    } else if (prevDefaultCopiesRef.current !== printSettings.defaultCopies) {
+    } else if (strip && prevDefaultCopiesRef.current !== printSettings.defaultCopies) {
       setCopies(printSettings.defaultCopies);
     }
     prevDefaultCopiesRef.current = printSettings.defaultCopies;
   }, [strip, printSettings.defaultCopies]);
-
-  useEffect(() => {
-    if (!isOnline) {
-      setActivePanel((cur) => (cur === 'qr' || cur === 'email' ? 'none' : cur));
-    }
-  }, [isOnline]);
 
   useEffect(() => {
     if (isOnline && activePanel === 'qr' && strip?.link && qrCanvasRef.current) {
@@ -116,7 +100,7 @@ export function StripModal({
     }
   }, [isOnline, activePanel, strip?.link]);
 
-  if (!strip) return null;
+  if (!strip || typeof document === 'undefined') return null;
 
   const liveLink =
     isOnline && strip.link && strip.linkExp && strip.linkExp > Date.now() ? strip.link : null;
@@ -191,7 +175,6 @@ export function StripModal({
     let built: Awaited<ReturnType<typeof renderFromStrip>> | null = null;
     try {
       built = await renderFromStrip();
-      // 300 DPI (1200x1800) produces crisp 4x6 prints while ensuring Chromium print compositor rasterizes reliably
       const res = await exportStripImage(
         {
           frame: built.frame,
@@ -272,7 +255,10 @@ export function StripModal({
   }
 
   async function handleQr() {
-    if (!isOnline) return;
+    if (!isOnline) {
+      onToast('Switch to Online Mode in Settings (or connect to internet) to generate a QR code.', 'bad');
+      return;
+    }
     if (liveLink) {
       setActivePanel((cur) => (cur === 'qr' ? 'none' : 'qr'));
       return;
@@ -319,7 +305,13 @@ export function StripModal({
 
   async function handleSendEmailSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!isOnline || busyAction) return;
+    if (!isOnline) {
+      const msg = 'Switch to Online Mode in Settings (or connect to internet) to send emails.';
+      setEmailError(msg);
+      onToast(msg, 'bad');
+      return;
+    }
+    if (busyAction) return;
     const to = emailTo.trim();
     if (!to) {
       const msg = 'Please enter a recipient email address.';
@@ -376,19 +368,19 @@ export function StripModal({
     }
   }
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0891b2]/55 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0891b2]/55 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="strip-modal-title"
     >
-      <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border-2 border-[#0f2942] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b-2 border-[#0f2942] sponge-btn-yellow px-5 py-3.5">
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border-2 border-[#0f2942] bg-white shadow-2xl">
+        <div className="flex items-center justify-between gap-3 border-b-2 border-[#0f2942] sponge-btn-yellow px-5 py-3.5">
           <div className="min-w-0">
             <h2
               id="strip-modal-title"
-              className="font-mono-num font-display text-xl font-bold text-[#0f2942] truncate"
+              className="font-mono-num font-display text-xl font-extrabold text-[#0f2942] truncate"
             >
               {strip.code}
             </h2>
@@ -401,170 +393,82 @@ export function StripModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close strip dialog"
-            className="rounded-lg p-1.5 text-[#0f2942] hover:bg-black/10 transition-colors cursor-pointer"
+            aria-label="Close print and export dialog"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#0f2942]/35 bg-white/80 text-[#0f2942] hover:bg-white cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-5 space-y-5">
-          <div className="flex gap-4 items-start">
-            <img
-              src={strip.thumbUrl}
-              alt={`Strip ${strip.code}`}
-              className="w-28 aspect-[2/3] rounded-lg border-2 border-[#0f2942] object-cover shrink-0 bg-[#f0f9ff]"
-            />
-            <div className="flex-1 min-w-0 space-y-3">
-              {/* Boxed Strip Statistics */}
-              <div className="grid grid-cols-2 gap-2">
-                <div className="flex items-center gap-2 rounded-xl border-2 border-[#0f2942]/20 bg-[#f0f9ff] px-2.5 py-2">
-                  <Download className="h-4 w-4 shrink-0 text-[#0284c7]" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <div className="font-mono-num text-sm font-extrabold text-[#0f2942] leading-none">
-                      {strip.dl}
-                    </div>
-                    <div className="text-[10px] font-bold text-[#335573]">Downloads</div>
-                  </div>
-                </div>
+        <div className="p-5 space-y-3">
+          {/* Options in Clickable Rows */}
+          <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={() => void handleDownload('png')}
+              className="flex w-full items-center gap-3 rounded-xl border-2 border-[#0f2942] bg-white px-4 py-3 text-left text-sm font-bold text-[#0f2942] shadow-[0_3px_0_#0f2942] hover:bg-[#f0f9ff] disabled:opacity-50 disabled:shadow-none cursor-pointer"
+            >
+              <Download className="h-4 w-4 shrink-0 text-[#0284c7]" aria-hidden="true" />
+              <span>{busyAction === 'png' ? 'Rendering PNG...' : 'Download PNG'}</span>
+            </button>
 
-                <div className="flex items-center gap-2 rounded-xl border-2 border-[#0f2942]/20 bg-[#fefce8] px-2.5 py-2">
-                  <Printer className="h-4 w-4 shrink-0 text-[#0f2942]" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <div className="font-mono-num text-sm font-extrabold text-[#0f2942] leading-none">
-                      {strip.pr}
-                    </div>
-                    <div className="text-[10px] font-bold text-[#335573]">Prints</div>
-                  </div>
-                </div>
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              onClick={() => void handleDownload('jpg')}
+              className="flex w-full items-center gap-3 rounded-xl border-2 border-[#0f2942] bg-white px-4 py-3 text-left text-sm font-bold text-[#0f2942] shadow-[0_3px_0_#0f2942] hover:bg-[#f0f9ff] disabled:opacity-50 disabled:shadow-none cursor-pointer"
+            >
+              <Download className="h-4 w-4 shrink-0 text-[#0284c7]" aria-hidden="true" />
+              <span>{busyAction === 'jpg' ? 'Rendering JPG...' : 'Download JPG'}</span>
+            </button>
 
-                <div className="flex items-center gap-2 rounded-xl border-2 border-[#0f2942]/20 bg-white px-2.5 py-2">
-                  <Camera className="h-4 w-4 shrink-0 text-[#0891b2]" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <div className="font-mono-num text-sm font-extrabold text-[#0f2942] leading-none">
-                      {strip.photoCount}
-                    </div>
-                    <div className="text-[10px] font-bold text-[#335573]">Photos</div>
-                  </div>
-                </div>
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              aria-expanded={activePanel === 'print'}
+              onClick={() => setActivePanel((cur) => (cur === 'print' ? 'none' : 'print'))}
+              className={`flex w-full items-center gap-3 rounded-xl border-2 border-[#0f2942] px-4 py-3 text-left text-sm font-bold text-[#0f2942] shadow-[0_3px_0_#0f2942] disabled:opacity-50 disabled:shadow-none cursor-pointer ${
+                activePanel === 'print' ? 'sponge-btn-yellow' : 'bg-white hover:bg-[#fefce8]'
+              }`}
+            >
+              <Printer className="h-4 w-4 shrink-0 text-[#0f2942]" aria-hidden="true" />
+              <span>Print</span>
+            </button>
 
-                <div className="flex items-center gap-2 rounded-xl border-2 border-[#0f2942]/20 bg-white px-2.5 py-2">
-                  <Clock className="h-4 w-4 shrink-0 text-[#0891b2]" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <div className="text-xs font-extrabold text-[#0f2942] truncate leading-tight">
-                      {formatTimeAgo(strip.createdAt)}
-                    </div>
-                    <div className="text-[10px] font-bold text-[#335573]">Saved</div>
-                  </div>
-                </div>
-              </div>
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              aria-expanded={activePanel === 'qr'}
+              onClick={() => void handleQr()}
+              className={`flex w-full items-center gap-3 rounded-xl border-2 border-[#0f2942] px-4 py-3 text-left text-sm font-bold text-[#0f2942] shadow-[0_3px_0_#0f2942] disabled:opacity-50 disabled:shadow-none cursor-pointer ${
+                activePanel === 'qr' ? 'sponge-btn-yellow' : 'bg-white hover:bg-[#fefce8]'
+              }`}
+            >
+              <QrCode className="h-4 w-4 shrink-0 text-[#0891b2]" aria-hidden="true" />
+              <span>
+                {busyAction === 'qr'
+                  ? 'Generating QR...'
+                  : liveLink
+                  ? activePanel === 'qr'
+                    ? 'Hide QR'
+                    : 'Show QR'
+                  : 'Generate QR'}
+              </span>
+            </button>
 
-              {liveLink && (
-                <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#059669]/40 bg-[#ecfdf5] px-2.5 py-1 text-xs font-bold text-[#047857]">
-                  <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>QR link active</span>
-                </div>
-              )}
-
-              <div className="flex flex-wrap gap-2 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onEdit(strip);
-                  }}
-                  className="rounded-lg border border-[#e2dcc5] bg-[#faf8f0] px-3 py-1.5 text-xs font-bold text-[#0f2942] hover-sponge-yellow whitespace-nowrap cursor-pointer"
-                >
-                  Edit in Studio
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void onDuplicate(strip)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#e2dcc5] bg-white px-3 py-1.5 text-xs font-bold text-[#0f2942] hover:bg-[#f0f9ff] whitespace-nowrap cursor-pointer"
-                >
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Duplicate</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void onDelete(strip)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#fecdd3] bg-[#fff1f2] px-3 py-1.5 text-xs font-bold text-[#be123c] hover:bg-[#ffe4e6] whitespace-nowrap cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Delete</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Organized Export & Sharing Options */}
-          <div className="space-y-3 rounded-xl border-2 border-[#0f2942]/15 bg-[#f8fafc] p-3">
-            {/* Direct File Downloads */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                onClick={() => void handleDownload('png')}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#0f2942] sponge-btn-ocean px-3 py-2.5 text-xs font-bold text-white shadow-[0_3px_0_#0f2942] disabled:opacity-50 disabled:shadow-none whitespace-nowrap cursor-pointer"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>{busyAction === 'png' ? 'Rendering...' : 'Download PNG'}</span>
-              </button>
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                onClick={() => void handleDownload('jpg')}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#0f2942] bg-white px-3 py-2.5 text-xs font-bold text-[#0f2942] shadow-[0_3px_0_#0f2942] hover:bg-[#f0f9ff] disabled:opacity-50 disabled:shadow-none whitespace-nowrap cursor-pointer"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>{busyAction === 'jpg' ? 'Rendering...' : 'Download JPG'}</span>
-              </button>
-            </div>
-
-            {/* Expandable Print & Share Options (Only 1 Panel Shown at a Time) */}
-            <div className={`grid gap-2.5 ${isOnline ? 'grid-cols-3' : 'grid-cols-1'}`}>
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                aria-expanded={activePanel === 'print'}
-                onClick={() => setActivePanel((cur) => (cur === 'print' ? 'none' : 'print'))}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#0f2942] px-3 py-2.5 text-xs font-bold text-[#0f2942] shadow-[0_3px_0_#0f2942] disabled:opacity-50 disabled:shadow-none whitespace-nowrap cursor-pointer ${
-                  activePanel === 'print' ? 'sponge-btn-yellow' : 'bg-white hover:bg-[#fefce8]'
-                }`}
-              >
-                <Printer className="h-4 w-4" aria-hidden="true" />
-                <span>Print 4×6</span>
-              </button>
-
-              {isOnline && (
-                <>
-                  <button
-                    type="button"
-                    disabled={busyAction !== null}
-                    aria-expanded={activePanel === 'qr'}
-                    onClick={() => void handleQr()}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#0f2942] px-3 py-2.5 text-xs font-bold text-[#0f2942] shadow-[0_3px_0_#0f2942] disabled:opacity-50 disabled:shadow-none whitespace-nowrap cursor-pointer ${
-                      activePanel === 'qr' ? 'sponge-btn-yellow' : 'bg-white hover:bg-[#fefce8]'
-                    }`}
-                  >
-                    <QrCode className="h-4 w-4" aria-hidden="true" />
-                    <span>{liveLink ? (activePanel === 'qr' ? 'Hide QR' : 'Show QR') : 'QR Share'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busyAction !== null}
-                    aria-expanded={activePanel === 'email'}
-                    onClick={() => setActivePanel((cur) => (cur === 'email' ? 'none' : 'email'))}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#0f2942] px-3 py-2.5 text-xs font-bold text-[#0f2942] shadow-[0_3px_0_#0f2942] disabled:opacity-50 disabled:shadow-none whitespace-nowrap cursor-pointer ${
-                      activePanel === 'email' ? 'sponge-btn-yellow' : 'bg-white hover:bg-[#fefce8]'
-                    }`}
-                  >
-                    <Mail className="h-4 w-4" aria-hidden="true" />
-                    <span>Send Email</span>
-                  </button>
-                </>
-              )}
-            </div>
+            <button
+              type="button"
+              disabled={busyAction !== null}
+              aria-expanded={activePanel === 'email'}
+              onClick={() => setActivePanel((cur) => (cur === 'email' ? 'none' : 'email'))}
+              className={`flex w-full items-center gap-3 rounded-xl border-2 border-[#0f2942] px-4 py-3 text-left text-sm font-bold text-[#0f2942] shadow-[0_3px_0_#0f2942] disabled:opacity-50 disabled:shadow-none cursor-pointer ${
+                activePanel === 'email' ? 'sponge-btn-yellow' : 'bg-white hover:bg-[#fefce8]'
+              }`}
+            >
+              <Mail className="h-4 w-4 shrink-0 text-[#0891b2]" aria-hidden="true" />
+              <span>Send Email</span>
+            </button>
           </div>
 
           {/* Active Option Panel 1: Print Confirmation */}
@@ -592,7 +496,7 @@ export function StripModal({
               </p>
               <div className="flex items-center justify-between gap-3">
                 <label className="flex items-center gap-2 text-xs font-bold text-[#0f2942]">
-                  <span>Copies:</span>
+                  <span>Printer Copies:</span>
                   <input
                     type="number"
                     min={1}
@@ -613,8 +517,8 @@ export function StripModal({
             </div>
           )}
 
-          {/* Active Option Panel 2: Send Photostrip via Email (Online Mode) */}
-          {isOnline && activePanel === 'email' && (
+          {/* Active Option Panel 2: Send Photostrip via Email */}
+          {activePanel === 'email' && (
             <form
               onSubmit={(e) => void handleSendEmailSubmit(e)}
               className="rounded-xl border-2 border-[#0f2942] bg-[#f0f9ff] p-4 space-y-3"
@@ -630,7 +534,13 @@ export function StripModal({
                 </span>
               </div>
 
-              {!shareConfig.emailReady && (
+              {!isOnline && (
+                <div className="rounded-lg border border-[#eab308] bg-[#fefce8] px-3 py-2 text-xs font-semibold text-[#713f12]">
+                  Offline Mode is active or no internet connection is detected. Switch to Online Mode in Settings to send emails.
+                </div>
+              )}
+
+              {isOnline && !shareConfig.emailReady && (
                 <div className="rounded-lg border border-[#eab308] bg-[#fefce8] px-3 py-2 text-xs font-semibold text-[#713f12]">
                   Configure <code>SMTP_HOST</code>, <code>SMTP_USER</code>, and{' '}
                   <code>SMTP_PASS</code> (or <code>SMTP_URL</code>) in <code>.env</code> to deliver
@@ -690,17 +600,7 @@ export function StripModal({
                 />
               </label>
 
-              <div className="flex items-center justify-between gap-3 pt-1">
-                <div className="flex items-center gap-2 min-w-0">
-                  <img
-                    src={strip.thumbUrl}
-                    alt={`Attachment preview ${strip.code}`}
-                    className="h-10 w-7 rounded border border-[#0f2942] object-cover shrink-0 bg-white"
-                  />
-                  <span className="text-xs font-semibold text-[#335573] truncate">
-                    Attaches full 4×6 photostrip ({strip.code})
-                  </span>
-                </div>
+              <div className="flex items-center justify-end pt-1">
                 <button
                   type="submit"
                   disabled={busyAction !== null}
@@ -713,7 +613,7 @@ export function StripModal({
             </form>
           )}
 
-          {/* Active Option Panel 3: QR Share Panel (Online Mode) */}
+          {/* Active Option Panel 3: QR Share Panel */}
           {isOnline && activePanel === 'qr' && liveLink && (
             <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-[#0f2942] bg-[#faf8f0] p-4 text-center">
               <canvas
@@ -752,6 +652,7 @@ export function StripModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

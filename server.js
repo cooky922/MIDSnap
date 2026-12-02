@@ -324,6 +324,14 @@ function stripDto(s) {
     thumbUrl: `/api/snaps/${s.uid}/thumb?v=${s.updatedAt}`,
     dl: s.downloadCount,
     pr: s.printCount,
+    em: Number.isFinite(Number(s.emailCount)) ? Math.max(0, Math.round(Number(s.emailCount))) : 0,
+    done: Boolean(s.done),
+    requestedCopies:
+      s.requestedCopies !== null &&
+      s.requestedCopies !== undefined &&
+      Number.isFinite(Number(s.requestedCopies))
+        ? Math.max(0, Math.min(99, Math.round(Number(s.requestedCopies))))
+        : 1,
     lastDl: s.lastDownloadedAt,
     lastPr: s.lastPrintedAt,
     link: lk ? lk.url : null,
@@ -334,6 +342,15 @@ function stripDto(s) {
 }
 
 function logDto(r) {
+  const strip = db.strips.find((s) => s.uid === r.stripUid);
+  const reqCopiesRaw =
+    r.requestedCopies !== undefined && r.requestedCopies !== null
+      ? r.requestedCopies
+      : strip?.requestedCopies;
+  const reqCopies =
+    reqCopiesRaw !== undefined && reqCopiesRaw !== null && Number.isFinite(Number(reqCopiesRaw))
+      ? Math.max(0, Math.min(99, Math.round(Number(reqCopiesRaw))))
+      : 1;
   return {
     id: r.id,
     stripUid: r.stripUid,
@@ -345,6 +362,8 @@ function logDto(r) {
     photoCount: r.photoCount,
     downloads: r.downloads,
     prints: r.prints,
+    requestedCopies: reqCopies,
+    done: r.done !== undefined ? Boolean(r.done) : Boolean(strip?.done),
     downloadTimes: r.downloadTimes,
     printTimes: r.printTimes,
     printDetails: r.printDetails,
@@ -998,6 +1017,9 @@ app.post('/api/snaps', upload.any(), (req, res, next) => {
       thumbBase64: thumbBuf.toString('base64'),
       downloadCount: 0,
       printCount: 0,
+      emailCount: 0,
+      done: false,
+      requestedCopies: 1,
       lastDownloadedAt: null,
       lastPrintedAt: null,
       createdAt: now,
@@ -1029,6 +1051,8 @@ app.post('/api/snaps', upload.any(), (req, res, next) => {
       thumbBase64: thumbBuf.toString('base64'),
       downloads: 0,
       prints: 0,
+      requestedCopies: 1,
+      done: false,
       downloadTimes: [],
       printTimes: [],
       printDetails: null,
@@ -1104,12 +1128,54 @@ app.patch('/api/midsnapped/:uid', (req, res, next) => {
   try {
     const strip = db.strips.find((x) => x.uid === req.params.uid);
     if (!strip) throw new HttpError(404, 'Strip not found.');
-    const title = String(req.body?.title || '').trim().slice(0, 255);
-    if (!title) throw new HttpError(400, 'Title cannot be empty.');
-    strip.title = title;
-    strip.updatedAt = Date.now();
+
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    let hasChange = false;
+    let visualChanged = false;
+
+    if (typeof body.title === 'string') {
+      const title = body.title.trim().slice(0, 255);
+      if (title) {
+        strip.title = title;
+        visualChanged = true;
+        hasChange = true;
+      }
+    }
+
+    const nextDone = body.done !== undefined ? Boolean(body.done) : Boolean(strip.done);
+
+    if (body.requestedCopies !== undefined) {
+      if (strip.done && nextDone) {
+        throw new HttpError(
+          409,
+          'Requested copies cannot be edited after the strip is marked as done.'
+        );
+      }
+      const n = Number(body.requestedCopies);
+      if (!Number.isFinite(n)) throw new HttpError(400, 'Requested copies must be a number.');
+      strip.requestedCopies = Math.max(0, Math.min(99, Math.round(n)));
+      hasChange = true;
+    }
+
+    if (body.done !== undefined) {
+      strip.done = Boolean(body.done);
+      hasChange = true;
+    }
+
+    if (!hasChange) {
+      throw new HttpError(400, 'No valid fields provided to update.');
+    }
+
+    if (visualChanged) {
+      strip.updatedAt = Date.now();
+    }
+
     const logEntry = db.photoLog.find((l) => l.stripUid === strip.uid);
-    if (logEntry) logEntry.stripTitle = title;
+    if (logEntry) {
+      if (visualChanged) logEntry.stripTitle = strip.title;
+      logEntry.requestedCopies = strip.requestedCopies;
+      logEntry.done = Boolean(strip.done);
+    }
     saveDb();
     res.json({ strip: stripDto(strip), log: logEntry ? logDto(logEntry) : null });
   } catch (err) {
@@ -1133,6 +1199,12 @@ app.post('/api/midsnapped/:uid/duplicate', (req, res, next) => {
       title: code,
       downloadCount: 0,
       printCount: 0,
+      emailCount: 0,
+      done: false,
+      requestedCopies:
+        Number.isFinite(Number(src.requestedCopies))
+          ? Math.max(0, Math.min(99, Math.round(Number(src.requestedCopies))))
+          : 1,
       lastDownloadedAt: null,
       lastPrintedAt: null,
       createdAt: now,
@@ -1166,6 +1238,8 @@ app.post('/api/midsnapped/:uid/duplicate', (req, res, next) => {
       thumbBase64: copy.thumbBase64,
       downloads: 0,
       prints: 0,
+      requestedCopies: copy.requestedCopies,
+      done: false,
       downloadTimes: [],
       printTimes: [],
       printDetails: null,
@@ -1371,7 +1445,9 @@ app.post('/api/midsnapped/:uid/email', upload.single('image'), async (req, res, 
       throw new HttpError(502, specificMsg);
     }
 
-    res.json({ ok: true, to });
+    strip.emailCount = (Number(strip.emailCount) || 0) + 1;
+    saveDb();
+    res.json({ ok: true, to, strip: stripDto(strip) });
   } catch (err) {
     next(err);
   }

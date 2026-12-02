@@ -877,6 +877,43 @@ export function App() {
     }
   }
 
+  async function handleUpdateStripMeta(
+    uid: string,
+    patch: { done?: boolean; requestedCopies?: number }
+  ) {
+    try {
+      const res = await api<{ strip: StripItem; log: LogItem | null }>(
+        'PATCH',
+        `/api/midsnapped/${uid}`,
+        patch
+      );
+      setStrips((prev) => prev.map((s) => (s.id === uid ? res.strip : s)));
+      setActiveStripModal((prev) => (prev && prev.id === uid ? res.strip : prev));
+      if (res.log) {
+        setLog((prev) => prev.map((l) => (l.id === res.log!.id ? res.log! : l)));
+      }
+      if (patch.done !== undefined) {
+        showToast(
+          res.strip.done
+            ? `Marked ${res.strip.code} as done.`
+            : `Marked ${res.strip.code} as pending.`,
+          'ok'
+        );
+      } else if (patch.requestedCopies !== undefined) {
+        showToast(
+          `Annotated ${res.strip.code}: ${res.strip.requestedCopies} ${
+            res.strip.requestedCopies === 1 ? 'copy' : 'copies'
+          } requested.`,
+          'ok'
+        );
+      }
+    } catch (err) {
+      if (!handleAuthError(err)) {
+        showToast(err instanceof Error ? err.message : 'Could not update strip.', 'bad');
+      }
+    }
+  }
+
   async function handleCreateShare(uid: string, pngBlob: Blob) {
     const fd = new FormData();
     fd.append('image', pngBlob, 'strip.png');
@@ -916,11 +953,15 @@ export function App() {
     fd.append('to', to);
     fd.append('message', message);
     fd.append('image', imageBlob, `midsnap-${uid}.${ext}`);
-    await api<{ ok: boolean; sentTo: string }>(
+    const res = await api<{ ok: boolean; to?: string; strip?: StripItem }>(
       'POST',
       `/api/midsnapped/${uid}/email`,
       fd
     );
+    if (res.strip) {
+      setStrips((prev) => prev.map((s) => (s.id === uid ? res.strip! : s)));
+      setActiveStripModal((prev) => (prev && prev.id === uid ? res.strip! : prev));
+    }
   }
 
   // Photo Log CRUD
@@ -1098,11 +1139,11 @@ export function App() {
               {tab === 'strips' && (
                 <GalleryView
                   strips={strips}
-                  isOnline={isOnline}
                   onOpenStrip={setActiveStripModal}
                   onEditStrip={handleEditStrip}
                   onDuplicateStrip={handleDuplicateStrip}
                   onDeleteStrip={handleDeleteStrip}
+                  onUpdateStripMeta={handleUpdateStripMeta}
                   onGoStudio={() => setTab('studio')}
                 />
               )}
@@ -1152,9 +1193,6 @@ export function App() {
         printSettings={printSettings}
         isOnline={isOnline}
         onClose={() => setActiveStripModal(null)}
-        onEdit={handleEditStrip}
-        onDuplicate={handleDuplicateStrip}
-        onDelete={handleDeleteStrip}
         onLogEvent={handleLogEvent}
         onCreateShare={handleCreateShare}
         onDeleteShare={handleDeleteShare}

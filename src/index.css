@@ -74,7 +74,7 @@ body {
 /* SpongeBob title on the yellow fixed top bar */
 .sponge-title-on-brown {
   font-family: var(--font-sponge);
-  color: #ad684c;
+  color: #dea06e;
   line-height: 1.15;
   text-shadow:
     0 3px 0 #6a3520,

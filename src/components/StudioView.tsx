@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowDown,
@@ -72,7 +72,6 @@ export function StudioView({
   onSaveStrip,
   onCancelEdit,
 }: StudioViewProps) {
-  const [tagFilter, setTagFilter] = useState<string>('ALL');
   const [reuseTargetSlot, setReuseTargetSlot] = useState<number | null>(null);
   const [dragRowIdx, setDragRowIdx] = useState<number | null>(null);
   const [fileDropRowIdx, setFileDropRowIdx] = useState<number | null>(null);
@@ -112,20 +111,6 @@ export function StudioView({
 
   const filledCount = slots.filter((s) => Boolean(s.img)).length;
   const canSave = Boolean(activeFrame && filledCount > 0 && !saving);
-
-  const tags = useMemo(() => {
-    const set = new Set<string>();
-    frames.forEach((f) => {
-      const label = (f.tag || f.name).trim();
-      if (label) set.add(label);
-    });
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [frames]);
-
-  const visibleFrames = useMemo(() => {
-    if (tagFilter === 'ALL') return frames;
-    return frames.filter((f) => (f.tag || f.name).trim() === tagFilter);
-  }, [frames, tagFilter]);
 
   // Track visible Studio anchor on manual scroll (skipped during programmatic button jumps so active yellow never flickers)
   useEffect(() => {
@@ -573,37 +558,6 @@ export function StudioView({
               )}
             </div>
 
-            {tags.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-bold text-[#335573]">Tag:</span>
-                <button
-                  type="button"
-                  onClick={() => setTagFilter('ALL')}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer ${
-                    tagFilter === 'ALL'
-                      ? 'sponge-btn-ocean text-white border border-[#0f2942]'
-                      : 'bg-[#f0f9ff] text-[#0f2942] hover:bg-[#e0f2fe]'
-                  }`}
-                >
-                  All
-                </button>
-                {tags.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setTagFilter(t)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
-                      tagFilter === t
-                        ? 'sponge-btn-yellow text-[#0f2942] border border-[#0f2942]'
-                        : 'bg-[#f0f9ff] text-[#0f2942] hover:bg-[#e0f2fe]'
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            )}
-
             {frames.length === 0 ? (
               <div className="rounded-xl border-2 border-dashed border-[#0891b2] bg-[#f0f9ff] p-6 text-center space-y-3">
                 <p className="text-sm font-bold text-[#0f2942]">
@@ -620,7 +574,7 @@ export function StudioView({
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
-                {visibleFrames.map((f) => {
+                {frames.map((f) => {
                   const selected = activeFrame?.frameId === f.id;
                   const label = f.tag || f.name;
                   return (
@@ -676,25 +630,15 @@ export function StudioView({
                   </p>
                 )}
               </div>
-              {activeFrame && (
+              {activeFrame && filledCount > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onOpenWebcam(null)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0f2942] sponge-btn-yellow px-3.5 py-1.5 text-xs font-bold text-[#0f2942] shadow-[0_2px_0_#0f2942] whitespace-nowrap cursor-pointer"
+                    onClick={onClearAllSlots}
+                    className="rounded-xl border border-[#fecdd3] bg-[#fff1f2] px-3 py-1.5 text-xs font-bold text-[#be123c] hover:bg-[#ffe4e6] whitespace-nowrap cursor-pointer"
                   >
-                    <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Camera Booth</span>
+                    Clear All
                   </button>
-                  {filledCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={onClearAllSlots}
-                      className="rounded-xl border border-[#fecdd3] bg-[#fff1f2] px-3 py-1.5 text-xs font-bold text-[#be123c] hover:bg-[#ffe4e6] whitespace-nowrap cursor-pointer"
-                    >
-                      Clear All
-                    </button>
-                  )}
                 </div>
               )}
             </div>

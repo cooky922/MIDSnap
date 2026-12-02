@@ -47,6 +47,9 @@ export interface StripItem {
   thumbUrl: string;
   dl: number;
   pr: number;
+  em: number;
+  done: boolean;
+  requestedCopies: number;
   lastDl: number | null;
   lastPr: number | null;
   link: string | null;
@@ -74,6 +77,8 @@ export interface LogItem {
   photoCount: number;
   downloads: number;
   prints: number;
+  requestedCopies: number;
+  done: boolean;
   downloadTimes: number[];
   printTimes: number[];
   printDetails: PrintDetails | null;
