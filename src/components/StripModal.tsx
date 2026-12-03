@@ -34,7 +34,7 @@ interface StripModalProps {
 }
 
 function getDefaultEmailMessage(code: string) {
-  return `Ahoy from Bikini Bottom! Attached is your MIDSnap photostrip (${code}). Thank you for snapping with us — hope these memories make a splash!`;
+  return `Good day, Ka-MIDSA!\n\nAttached is the soft copy of your photobooth strip (Strip ID: ${code}). You may also claim the hard copy at the MIDSA Office (Entrance of the SET Building) on Thursday and Friday, between 9:00 AM – 11:00 AM and 1:00 PM – 4:00 PM (subject to officer availability). Please make sure to present your Strip ID to claim your strips.\n\nThank you for snapping with us!`;
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -593,7 +593,7 @@ export function StripModal({
                   </button>
                 </div>
                 <textarea
-                  rows={3}
+                  rows={6}
                   value={emailMessage}
                   onChange={(e) => setEmailMessage(e.target.value)}
                   className="w-full rounded-xl border-2 border-[#bae6fd] bg-white px-3 py-2 text-xs font-medium text-[#0f2942] outline-none focus:border-[#0891b2]"

@@ -1416,11 +1416,8 @@ app.post('/api/midsnapped/:uid/email', upload.single('image'), async (req, res, 
 
     const ext = mime === 'image/jpeg' ? 'jpg' : 'png';
     const rawMsg = String(req.body?.message || '').trim();
-    const message =
-      (rawMsg || `Ahoy! Attached is your MIDSnap photostrip (${strip.code}). Thank you for snapping with us!`).slice(
-        0,
-        2000
-      );
+    const defaultMessage = `Good day, Ka-MIDSA!\n\nAttached is the soft copy of your photobooth strip (Strip ID: ${strip.code}). You may also claim the hard copy at the MIDSA Office (Entrance of the SET Building) on Thursday and Friday, between 9:00 AM – 11:00 AM and 1:00 PM – 4:00 PM, while officers are on duty. Please make sure to present your Strip ID to claim your print.\n\nThank you for snapping with us!`;
+    const message = (rawMsg || defaultMessage).slice(0, 2000);
 
     let cfg;
     try {
@@ -1429,7 +1426,7 @@ app.post('/api/midsnapped/:uid/email', upload.single('image'), async (req, res, 
       await mailer.transporter.sendMail({
         from: cfg.from,
         to,
-        subject: `Your MIDSnap Photostrip (${strip.code})`,
+        subject: 'Your MIDSnap Photobooth Strip is Ready!',
         text: message,
         attachments: [
           {
